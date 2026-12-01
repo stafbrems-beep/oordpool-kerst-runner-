@@ -1,1854 +1,323 @@
 <!DOCTYPE html>
 <html lang="nl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Noordpool Kerst Runner</title>
-<style>
-:root{
-  --bg:#06131f;
-  --fg:#fef2f2;
-  --panel:rgba(8,24,38,.95);
-  --card:#112a3e;
-  --line:#dc2626;
-  --gold:#fbbf24;
-  --crimson:#b91c1c;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{
-  width:100%;height:100dvh;overflow:hidden;
-  background:var(--bg);color:var(--fg);
-  font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
-  user-select:none;-webkit-user-select:none;
-}
-#wrap{position:relative;width:100%;height:100dvh;overflow:hidden;background:#06131f}
-#hud{
-  position:absolute;top:0;left:0;right:0;z-index:10;
-  color:#fef2f2;background:linear-gradient(rgba(6,19,31,.88),rgba(6,19,31,0));
-  pointer-events:none;display:flex;gap:6px;justify-content:space-between;align-items:center;
-  padding:6px 10px;font-weight:700;font-size:clamp(12px,1.8vw,15px);
-}
-#hud span{
-  background:rgba(17,42,62,.92);border:1px solid rgba(251,191,36,.55);
-  padding:3px 9px;border-radius:10px;white-space:nowrap;
-}
-#badge{min-height:22px;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
-#stage{position:absolute;inset:0;overflow:hidden}
-canvas#c{width:100%;height:100%;display:block;touch-action:none}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Arcade Launcher</title>
+    <style>
+        /* Basis reset en schermvullende indeling */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding: 30px 15px;
+            position: relative;
+        }
 
-/* Alle schermen passen strikt in 100dvh zonder scrollbalken */
-.ov{
-  position:absolute;inset:0;z-index:6;display:none;
-  flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;padding:38px 12px 10px;
-  background:var(--panel);backdrop-filter:blur(8px);
-  gap:7px;overflow:hidden;
-}
-.ov.on{display:flex}
+        /* Geanimeerde sterrenachtergrond */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 200%;
+            height: 200%;
+            background-image: radial-gradient(#ffffff 1px, transparent 1px);
+            background-size: 50px 50px;
+            opacity: 0.1;
+            animation: stars 100s linear infinite;
+            z-index: 0;
+            pointer-events: none;
+        }
 
-h1{
-  font-family:Georgia,'Times New Roman',serif;
-  font-size:clamp(20px,4.3vw,40px);letter-spacing:.04em;
-  background:linear-gradient(90deg,#ffffff,#fca5a5,#ef4444,#fbbf24,#86efac);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  line-height:1.1;
-}
-h2{font-family:Georgia,'Times New Roman',serif;font-size:clamp(16px,2.8vw,24px);color:#fbbf24;line-height:1.1}
-p{max-width:520px;font-size:clamp(11px,1.55vw,13.5px);line-height:1.32}
+        @keyframes stars {
+            from { transform: translate(0, 0); }
+            to { transform: translate(-50px, -50px); }
+        }
 
-.btn{
-  border:1px solid rgba(254,242,242,.5);border-radius:12px;
-  padding:8px 16px;font-weight:800;font-size:clamp(12.5px,1.75vw,15px);
-  cursor:pointer;color:#fff;background:linear-gradient(90deg,#dc2626,#991b1b);
-  box-shadow:0 3px 10px rgba(220,38,38,.3);transition:transform .1s;
-}
-.btn:active{transform:scale(.96)}
-.btn.o{background:linear-gradient(90deg,#16a34a,#15803d);color:#fef2f2;box-shadow:0 3px 10px rgba(22,163,74,.28)}
-.btn.s{padding:4px 6px;font-size:10.5px;border-radius:7px;background:#dc2626;color:#fff;width:100%;box-shadow:none}
-.btn.g{background:rgba(255,255,255,.15);color:var(--fg);box-shadow:none}
-.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+        /* Hoofdtitel met neon-gradiënt en puls-animatie */
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 50px;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            background: linear-gradient(45deg, #00f2fe, #ff416c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(0, 242, 254, 0.3);
+            text-align: center;
+            z-index: 1;
+            animation: pulse 2s ease-in-out infinite alternate;
+        }
 
-.rnd{
-  position:absolute;left:10px;top:44px;z-index:9;width:36px;height:36px;
-  border-radius:50%;border:1px solid var(--gold);background:var(--card);
-  color:var(--fg);font-size:16px;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;
-  box-shadow:0 2px 8px rgba(0,0,0,.45);
-}
-.orb-col{
-  position:absolute;left:10px;top:44px;z-index:7;
-  display:flex;flex-direction:column;gap:7px;
-}
-.orb{
-  width:34px;height:34px;border-radius:50%;
-  border:1px solid var(--gold);background:var(--card);
-  color:var(--fg);font-size:15px;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;
-  box-shadow:0 2px 8px rgba(0,0,0,.45);transition:transform .1s;
-}
-.orb:active{transform:scale(.93)}
-@media (hover:hover) and (pointer:fine){#bPause{display:none!important}}
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.02); }
+        }
 
-/* Instellingen scherm */
-.set-list{
-  width:100%;max-width:480px;display:flex;flex-direction:column;gap:5px;
-}
-.set-row{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  background:var(--card);border:1px solid rgba(251,191,36,.45);border-radius:11px;
-  padding:6px 11px;text-align:left;
-}
-.set-row b{display:block;font-size:12px;color:#fef2f2}
-.set-row small{display:block;font-size:10.5px;color:#cbd5e1}
-.tog{
-  border:none;border-radius:9px;padding:5px 11px;font-weight:800;font-size:11.5px;
-  cursor:pointer;background:#16a34a;color:#fff;min-width:78px;
-}
-.tog.off{background:#475569;color:#e2e8f0}
-.tog.alt{background:#2563eb}
-.tog.dng{background:#991b1b}
+        /* Container voor de gamekaarten */
+        .game-grid {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 1100px;
+            padding: 10px;
+            z-index: 1;
+        }
 
-/* Uitleg raster */
-#help{
-  justify-content:flex-start;
-  overflow-y:auto;
-  -webkit-overflow-scrolling:touch;
-  padding-top:44px;
-  padding-bottom:24px;
-}
-.guide-grid{
-  width:100%;max-width:820px;display:grid;grid-template-columns:repeat(2,1fr);gap:6px;text-align:left;
-}
-@media (max-width:600px){.guide-grid{grid-template-columns:1fr;gap:4px}}
-.guide-card{
-  background:var(--card);border:1px solid rgba(251,191,36,.45);border-radius:11px;
-  padding:6px 10px;font-size:clamp(10px,1.35vw,12px);line-height:1.35;
-}
-.guide-card b{color:#fbbf24;display:block;margin-bottom:2px;font-size:clamp(11px,1.45vw,13px)}
+        /* Algemene kaartstijl */
+        .game-card {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px 25px;
+            width: 300px;
+            text-align: center;
+            text-decoration: none;
+            color: white;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
 
-/* Winkel layout */
-#shop{justify-content:center;padding-top:36px;gap:6px}
-.shop-top{
-  width:100%;max-width:960px;display:flex;align-items:center;justify-content:space-between;gap:8px;
-}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-.tab{
-  border:1px solid rgba(251,191,36,.45);background:var(--card);color:var(--fg);
-  border-radius:10px;padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer;
-}
-.tab.act{background:linear-gradient(90deg,#dc2626,#b91c1c);color:#fff;border-color:#fbbf24}
-.shop-body{
-  width:100%;max-width:980px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-}
-.sgrid{
-  width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;
-}
-@media (max-width:820px){.sgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (max-width:560px){.sgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}}
-.card{
-  background:var(--card);border:1px solid rgba(251,191,36,.4);border-radius:10px;
-  padding:4px 5px;display:flex;flex-direction:column;align-items:center;gap:2px;
-}
-.card canvas{
-  width:auto;max-width:100%;height:clamp(54px,11vh,92px);
-  aspect-ratio:80 / 65;
-  border-radius:7px;display:block;
-}
-.card b{font-size:clamp(9.5px,1.2vw,11.5px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.card small{font-size:9.5px;color:#fde047}
+        /* Glanseffect bij hover */
+        .game-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.05), transparent);
+            transform: rotate(45deg);
+            transition: 0.6s;
+        }
 
-/* Overige componenten */
-.box{
-  width:100%;background:var(--card);border:1px solid rgba(251,191,36,.45);
-  border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:6px;
-}
-.stat{display:flex;justify-content:space-between;font-size:13px}
-.ti{
-  width:100%;padding:8px 12px;border-radius:10px;border:1px solid var(--gold);
-  background:var(--card);color:var(--fg);text-align:center;font-weight:700;outline:none;
-}
-#toast{
-  position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:8;
-  background:rgba(17,42,62,.94);border:1px solid rgba(251,191,36,.55);
-  border-radius:999px;padding:4px 14px;font-size:11.5px;color:#fef08a;
-  white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;
-  display:none;pointer-events:none;
-}
-#toast.on{display:block}
-</style>
+        .game-card:hover::after {
+            left: 120%;
+        }
+
+        .game-card:hover {
+            transform: translateY(-15px);
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        /* Specifieke kaartkleuren */
+        .card-wastama { border-color: rgba(255, 65, 108, 0.3); }
+        .card-wastama:hover { 
+            border-color: #ff416c; 
+            box-shadow: 0 0 30px rgba(255, 65, 108, 0.6), inset 0 0 15px rgba(255, 65, 108, 0.2); 
+        }
+
+        .card-space { border-color: rgba(79, 172, 254, 0.3); }
+        .card-space:hover { 
+            border-color: #00f2fe; 
+            box-shadow: 0 0 30px rgba(0, 242, 254, 0.6), inset 0 0 15px rgba(0, 242, 254, 0.2); 
+        }
+
+        .card-kerst { border-color: rgba(16, 185, 129, 0.35); }
+        .card-kerst:hover { 
+            border-color: #34d399; 
+            box-shadow: 0 0 30px rgba(52, 211, 153, 0.6), inset 0 0 15px rgba(52, 211, 153, 0.2); 
+        }
+
+        /* Schuin NIEUW-lintje rechtsboven */
+        .badge-nieuw {
+            position: absolute;
+            top: 16px;
+            right: -32px;
+            background: linear-gradient(45deg, #ef4444, #f59e0b);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 900;
+            padding: 4px 35px;
+            transform: rotate(45deg);
+            letter-spacing: 1px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        /* Iconen en titels binnen de kaart */
+        .game-icon { 
+            font-size: 65px; 
+            margin-bottom: 20px; 
+            display: block;
+            transition: transform 0.3s ease;
+        }
+        .game-card:hover .game-icon {
+            transform: scale(1.15) rotate(5deg);
+        }
+
+        .game-title { 
+            font-size: 1.6rem; 
+            font-weight: 800; 
+            margin-bottom: 25px; 
+            display: block;
+            letter-spacing: 1px;
+        }
+
+        /* Knopstijlen */
+        .btn {
+            display: inline-block;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-weight: 900;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            width: 100%;
+        }
+
+        .btn-wastama { background: linear-gradient(45deg, #ff4b1f, #ff416c); color: white; }
+        .btn-space { background: linear-gradient(45deg, #00f2fe, #4facfe); color: #020617; }
+        .btn-kerst { background: linear-gradient(45deg, #10b981, #a7f3d0); color: #020617; }
+
+        .game-card:hover .btn {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+
+        /* Pop-up venster (Modal) voor defecte game */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.85);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            z-index: 10;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-box {
+            background: #1e293b;
+            border: 3px solid #ff416c;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(255, 65, 108, 0.5);
+            transform: scale(0.8);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal-overlay.active .modal-box {
+            transform: scale(1);
+        }
+
+        .modal-box h2 {
+            font-size: 2rem;
+            color: #ff416c;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .modal-box p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: #cbd5e1;
+        }
+
+        .btn-close {
+            background: #fff;
+            color: #0f172a;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-close:hover {
+            background: #f1f5f9;
+        }
+    </style>
 </head>
 <body>
-<div id="wrap">
-  <div id="hud">
-    <div style="display:flex;gap:6px;align-items:center">
-      <span id="ds" style="display:none">Afstand: <b id="d">0</b> m</span>
-      <span>Kluis: 🪙 <b id="cn">0</b></span>
-    </div>
-    <div id="badge"></div>
-    <span>Record: <b id="bs">0</b> m</span>
-  </div>
 
-  <button class="rnd" id="bPause" style="display:none" title="Pauze">⏸</button>
+    <!-- Hoofdtitel -->
+    <h1>🎮 Welke game wil je spelen?</h1>
 
-  <div id="stage">
-    <canvas id="c"></canvas>
+    <!-- Overzicht van alle beschikbare games -->
+    <div class="game-grid">
+        <!-- Kaart 1: Wastama Eiland (opent defect-melding) -->
+        <div onclick="showDefectModal()" class="game-card card-wastama">
+            <div>
+                <span class="game-icon">🏝️</span>
+                <span class="game-title">Wastama Eiland</span>
+            </div>
+            <span class="btn btn-wastama">Speel Nu</span>
+        </div>
 
-    <!-- HOOFDMENU -->
-    <div class="ov on" id="menu">
-      <div class="orb-col">
-        <button class="orb" id="bSet" title="Instellingen">⚙️</button>
-        <button class="orb" id="bHelp" title="Uitleg">📜</button>
-        <button class="orb" id="bCode" title="Kluiscode">💾</button>
-      </div>
-      <div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#fde047;font-weight:800">🎄 Magisch Winter &amp; Kerstavontuur ❄️</div>
-      <h1>Noordpool Kerst Runner</h1>
-      <p>Ren over besneeuwde daken langs verlichte kersthuisjes, versla gruwelijke kerstmonsters en vlieg in je slee door het Noordpool-portaal!</p>
-      <div class="row">
-        <button class="btn" id="bStart" style="padding:10px 26px;font-size:16px">🎄 Spelen</button>
-        <button class="btn o" id="bShop">🎁 Kerstwinkel</button>
-        <button class="btn g" id="bSnd">🔊 Geluid</button>
-      </div>
-    </div>
+        <!-- Kaart 2: Space Portal Runner -->
+        <a href="https://stafbrems-beep.github.io/space-portal-runner/" target="_blank" class="game-card card-space">
+            <div>
+                <span class="game-icon">🚀</span>
+                <span class="game-title">Space Portal Runner</span>
+            </div>
+            <span class="btn btn-space">Speel Nu</span>
+        </a>
 
-    <!-- UITGEBREIDE SPELUITLEG -->
-    <div class="ov" id="help">
-      <button class="btn g" id="bHelpBack" style="padding:5px 14px;font-size:12px">← Terug</button>
-      <h2>📜 Uitgebreide Speluitleg</h2>
-      <div class="guide-grid">
-        <div class="guide-card">
-          <b>🏃‍♂️ Besturing &amp; Dubbele Sprong</b>
-          Druk op <b>Spatie</b>, <b>Pijl omhoog</b>, <b>W</b> of tik op het scherm om te springen. Houd de knop iets langer vast om hoger te springen. Tik terwijl je al in de lucht bent nog een keer voor een <b>dubbele sprong</b> over ijzige kloven.
-        </div>
-        <div class="guide-card">
-          <b>👹 Monsters verslaan &amp; Combo's</b>
-          Raak gruwelijke kerstmonsters nooit van opzij, maar <b>spring bovenop hun hoofd</b> om ze te verslaan. Versla meerdere monsters achter elkaar zonder tussendoor de sneeuw te raken voor een <b>kerstcombo</b> en verdien tot 5 extra Goudmunten per monster.
-        </div>
-        <div class="guide-card">
-          <b>🎄 Kerst-Portaal &amp; Sleevlucht</b>
-          Onderweg zweven feestelijke kerstportalen. Ren erdoorheen om in je kerstslee te stappen en hoog boven de verlichte kersthuisjes te vliegen met <b>3 levens (hartjes)</b>.
-        </div>
-        <div class="guide-card">
-          <b>🎁 Magische Kerstkrachten</b>
-          Pak zwevende kerstbollen voor tijdelijke krachten: <b>🛡️ Sneeuwschild</b> (vangt 1 klap op), <b>🧲 Kerstmagneet</b> (trekt munten aan), <b>⚡ Rendier-Turbo ×2</b> (onkwetsbaar en dubbele snelheid), <b>🦘 Elfensprong</b> (30% hoger springen) en <b>🪙 Kerstbonus ×2</b> (dubbele munten).
-        </div>
-        <div class="guide-card">
-          <b>🎁 Kerstwinkel</b>
-          Met je verzamelde <b>Goudmunten</b> koop je in de kerstwinkel 15 kerstfiguren (zoals Kerstman, Sneeuwpop, Kaars en Kerstboom), 10 wintermaatjes, 8 snelle kerstsleeën en 8 gruwelijke kerstmonsters.
-        </div>
-        <div class="guide-card">
-          <b>⚙️ Instellingen &amp; 💾 Kluiscode</b>
-          Bij <b>⚙️ Instellingen</b> zet je de kerstmuziek, gloed of sneeuwvonken aan of uit en kies je winterdag of kerstnacht. Met <b>💾 Kluiscode</b> maak je een code die je ook op een ander apparaat kunt laden.
-        </div>
-      </div>
+        <!-- Kaart 3: Noordpool Kerst Runner -->
+        <a href="https://stafbrems-beep.github.io/oordpool-kerst-runner-/" target="_blank" class="game-card card-kerst">
+            <span class="badge-nieuw">NIEUW</span>
+            <div>
+                <span class="game-icon">🎅</span>
+                <span class="game-title">Noordpool Kerst Runner</span>
+            </div>
+            <span class="btn btn-kerst">Speel Nu</span>
+        </a>
     </div>
 
-    <!-- VOLWAARDIG INSTELLINGEN-SCHERM -->
-    <div class="ov" id="settings">
-      <button class="btn g" id="bSetBack" style="padding:5px 14px;font-size:12px">← Terug</button>
-      <h2>⚙️ Kerst Instellingen</h2>
-      <div class="set-list">
-        <div class="set-row">
-          <div><b>🔊 Geluid &amp; Kerstmuziek</b><small>Winterklanken, kerstbelletjes en Jingle Bells</small></div>
-          <button class="tog" id="tSnd">Aan</button>
+    <!-- Pop-up venster voor Wastama Eiland -->
+    <div id="defectModal" class="modal-overlay">
+        <div class="modal-box">
+            <h2>Oeps! ⚠️</h2>
+            <p>De game <strong>Wastama Eiland</strong> is momenteel defect en kan niet worden gespeeld. Er wordt aan gewerkt!</p>
+            <button onclick="closeDefectModal()" class="btn btn-close">Sluiten</button>
         </div>
-        <div class="set-row">
-          <div><b>✨ Magische kerstgloed</b><small>Subtiele wintergloed rondom je figuur</small></div>
-          <button class="tog" id="tGlow">Aan</button>
-        </div>
-        <div class="set-row">
-          <div><b>🐾 Gloed om maatjes</b><small>Geef het maatje dat achter je aan loopt een zachte gloed</small></div>
-          <button class="tog" id="tPetGlow">Aan</button>
-        </div>
-        <div class="set-row">
-          <div><b>❄️ Sneeuwsterren spoor</b><small>Laat glinsterende sneeuwvlokjes achter tijdens het rennen</small></div>
-          <button class="tog" id="tTrail">Aan</button>
-        </div>
-        <div class="set-row">
-          <div><b>💬 Teksten in beeld</b><small>Toon zwevende teksten bij krachten en combo's</small></div>
-          <button class="tog" id="tTxt">Aan</button>
-        </div>
-        <div class="set-row">
-          <div><b>🌓 Tijd op de Noordpool</b><small>Automatisch wisselen, altijd kerstnacht of winterdag</small></div>
-          <button class="tog alt" id="tTime">Automatisch</button>
-        </div>
-        <div class="set-row">
-          <div><b>🗑️ Voortgang wissen</b><small>Zet Goudmunten, record en aankopen terug naar begin</small></div>
-          <button class="tog dng" id="tReset">Resetten</button>
-        </div>
-      </div>
-      <p id="setMsg" style="font-size:11.5px;color:#fbbf24;min-height:16px"></p>
     </div>
 
-    <!-- WINKEL MET 4 TABS -->
-    <div class="ov" id="shop">
-      <div class="shop-top">
-        <button class="btn g" id="bBack" style="padding:5px 12px;font-size:12px">← Terug</button>
-        <h2>🎁 Kerstwinkel</h2>
-        <span style="font-size:13px;font-weight:800;color:#fbbf24">Kluis: <b id="sc"></b></span>
-      </div>
-      <div class="tabs" id="shopTabs">
-        <button class="tab act" data-tab="skins">🎅 Kerstfiguren (13)</button>
-        <button class="tab" data-tab="pets">🦌 Maatjes (10)</button>
-        <button class="tab" data-tab="brooms">🛷 Kerstsleeën (8)</button>
-        <button class="tab" data-tab="monsters">👹 Gruwelmonsters (8)</button>
-      </div>
-      <div class="shop-body">
-        <div id="tab-skins" class="sgrid"></div>
-        <div id="tab-pets" class="sgrid" style="display:none"></div>
-        <div id="tab-brooms" class="sgrid" style="display:none"></div>
-        <div id="tab-monsters" style="display:none;width:100%;flex-direction:column;align-items:center;gap:6px">
-          <div id="mnew"></div>
-          <div id="mgrid" class="sgrid"></div>
-        </div>
-      </div>
-    </div>
+    <script>
+        // Toon het pop-up venster
+        function showDefectModal() {
+            document.getElementById('defectModal').classList.add('active');
+        }
+
+        // Sluit het pop-up venster
+        function closeDefectModal() {
+            document.getElementById('defectModal').classList.remove('active');
+        }
+
+        // Sluit het pop-up venster wanneer er naast het kader wordt geklikt
+        window.onclick = function(event) {
+            const modal = document.getElementById('defectModal');
+            if (event.target == modal) {
+                modal.classList.remove('active');
+            }
+        }
+    </script>
 
-    <!-- KLUISCODE -->
-    <div class="ov" id="code">
-      <button class="btn g" id="bCodeBack" style="padding:5px 14px;font-size:12px">← Terug</button>
-      <h2>💾 Mijn Kerstkluis-code</h2>
-      <p>Bewaar je kerstspel op dit apparaat met 4 tekens (bijv. <b>K934</b>) of gebruik de <b>Apparaat-code</b> om je voortgang over te zetten naar een ander apparaat.</p>
-      <input class="ti" id="codeIn" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="K934 of Apparaat-code" style="max-width:340px;font-size:16px;letter-spacing:.08em">
-      <div class="row">
-        <button class="btn" id="bNew" style="padding:8px 16px">Code maken</button>
-        <button class="btn o" id="bLoad2" style="padding:8px 16px">Ik heb al een code</button>
-        <button class="btn g" id="bCopySync" style="padding:8px 14px;display:none">📋 Kopieer voor ander apparaat</button>
-      </div>
-      <p id="codeLink" style="font-size:11.5px;color:#fcd34d;word-break:break-all;max-width:460px"></p>
-      <div id="codeMsg" style="font-weight:700;font-size:12px;min-height:18px;max-width:460px"></div>
-    </div>
-
-    <!-- PAUZE -->
-    <div class="ov" id="pause">
-      <h2>⏸ Kerstpauze</h2>
-      <button class="btn" id="bResume">Verder spelen</button>
-      <button class="btn g" id="bPMenu">Terug naar hoofdmenu</button>
-    </div>
-
-    <!-- GAME OVER -->
-    <div class="ov" id="over">
-      <h2>❄️ Uitgegleden in de Sneeuw!</h2>
-      <div id="rec" style="font-weight:800;color:#fbbf24;font-size:15px"></div>
-      <div class="box" style="max-width:280px">
-        <div class="stat"><span>Afstand</span><b id="fd"></b></div>
-        <div class="stat"><span>Verzamelde Goudmunten</span><b id="fc"></b></div>
-        <div class="stat"><span>Kluis totaal</span><b id="ft"></b></div>
-      </div>
-      <div class="row">
-        <button class="btn" id="bRetry">↻ Opnieuw proberen</button>
-        <button class="btn g" id="bMenu">Hoofdmenu</button>
-      </div>
-    </div>
-
-    <div id="toast" class="on"></div>
-  </div>
-</div>
-
-<script>
-const $=id=>document.getElementById(id),cv=$('c'),W=900,H=500,R=Math.random;
-let ctx=cv.getContext('2d'),ac;
-
-const SK_IDS=['elf','sneeuwpop','kaars','kerstboom','kerstman','peperkoek','notenkraker','engel','ijskoningin','pinguin','rendierheld','cadeau','noordpool'];
-const PET_IDS=['rendier','uil','kerstbal','sneeuwvos','babypinguin','ijsbeer','kerstelfje','koekhond','kerstbel','kerstster'];
-const SLEIGH_IDS=['houtslee','roodslee','ijsslee','cadeauslee','zuurstokslee','noorderlichtslee','rendierslee','goudenslee'];
-const MON_IDS=['gruwelboom','scherven','krampus','yeti','bozenotenkraker','schoorsteenspook','koekmonster','ijsbeest'];
-
-let S={
-  coins:0,best:0,
-  skins:['elf'],skin:'elf',
-  snd:1,wand:1,glow:1,petGlow:1,trail:1,floatTxt:1,timeMode:'auto',
-  pets:[],pet:'',
-  rockets:['houtslee'],rocket:'houtslee',
-  monU:0,mons:['gruwelboom'],monSel:['gruwelboom']
-};
-try{Object.assign(S,JSON.parse(localStorage.getItem('xmas_runner_v2')||'{}'))}catch(e){}
-S.skins=(Array.isArray(S.skins)?S.skins:[]).filter(k=>SK_IDS.includes(k));
-if(!S.skins.includes('elf'))S.skins.unshift('elf');
-if(!SK_IDS.includes(S.skin))S.skin='elf';
-S.pets=(Array.isArray(S.pets)?S.pets:[]).filter(k=>PET_IDS.includes(k));
-if(!PET_IDS.includes(S.pet))S.pet='';
-S.rockets=(Array.isArray(S.rockets)?S.rockets:[]).filter(k=>SLEIGH_IDS.includes(k));
-if(!S.rockets.includes('houtslee'))S.rockets.unshift('houtslee');
-if(!SLEIGH_IDS.includes(S.rocket))S.rocket='houtslee';
-S.mons=(Array.isArray(S.mons)?S.mons:[]).filter(k=>MON_IDS.includes(k));
-if(!S.mons.includes('gruwelboom'))S.mons.unshift('gruwelboom');
-S.monSel=(Array.isArray(S.monSel)?S.monSel:[]).filter(k=>S.mons.includes(k));
-if(!S.monSel.length)S.monSel=['gruwelboom'];
-if(S.trail===undefined)S.trail=1;
-if(S.floatTxt===undefined)S.floatTxt=1;
-if(S.petGlow===undefined)S.petGlow=1;
-
-const save=()=>{
-  S.t=Date.now();
-  try{localStorage.setItem('xmas_runner_v2',JSON.stringify(S))}catch(e){}
-  if(S.code)try{localStorage.setItem('xmas_c:'+S.code,JSON.stringify(pack()))}catch(e){}
-  document.title='Noordpool Kerst Runner 🎄 '+S.coins+' · '+S.best+' m';
-};
-
-// ============================================================
-// 13 PUUR KERST SKINS (MAX 4 BOVEN 1000), 10 MAATJES, 8 SLEEËN & 8 MONSTERS
-// ============================================================
-const SK={
-  elf:{n:'Kerst-Elf',p:0,glow:'#86efac'},
-  sneeuwpop:{n:'Sneeuwpop',p:35,glow:'#bae6fd'},
-  kaars:{n:'Kerstkaars',p:75,glow:'#fde047'},
-  kerstboom:{n:'Kerstboom',p:120,glow:'#4ade80'},
-  kerstman:{n:'Kerstman',p:240,glow:'#fca5a5'},
-  peperkoek:{n:'Peperkoekmannetje',p:380,glow:'#fdba74'},
-  notenkraker:{n:'Notenkraker',p:520,glow:'#f87171'},
-  engel:{n:'Kerstengeltje',p:680,glow:'#fef08a'},
-  ijskoningin:{n:'IJskoningin',p:850,glow:'#7dd3fc'},
-  pinguin:{n:'Kerst-Pinguïn',p:1150,glow:'#e2e8f0'},
-  rendierheld:{n:'Rendier-Held',p:1450,glow:'#fcd34d'},
-  cadeau:{n:'Kerstcadeau',p:1800,glow:'#f43f5e'},
-  noordpool:{n:'Noordpool-Tovenaar',p:2200,glow:'#38bdf8'}
-};
-
-const PETS={
-  rendier:{n:'Rendier',p:300,glow:'#fbbf24'},
-  uil:{n:'Sneeuwwitte Uil',p:500,glow:'#e0f2fe'},
-  kerstbal:{n:'Kerstballetje',p:1100,glow:'#f87171'},
-  sneeuwvos:{n:'Sneeuwvos',p:900,glow:'#bae6fd'},
-  babypinguin:{n:'Baby Pinguïn',p:1100,glow:'#cbd5e1'},
-  ijsbeer:{n:'IJsbeertje',p:1300,glow:'#7dd3fc'},
-  kerstelfje:{n:'Mini Kerstelfje',p:1500,glow:'#86efac'},
-  koekhond:{n:'Peperkoekhondje',p:1700,glow:'#fdba74'},
-  kerstbel:{n:'Gouden Kerstbel',p:1900,glow:'#fde047'},
-  kerstster:{n:'Vallende Kerstster',p:2200,glow:'#fef08a'}
-};
-
-const ROCK={
-  houtslee:{n:'Houten Kerstslee',p:0,body:'#92400e',trim:'#fbbf24',runner:'#cbd5e1',glow:'#fbbf24',s:'wood'},
-  roodslee:{n:'Rode Kerstslee',p:450,body:'#dc2626',trim:'#ffffff',runner:'#fbbf24',glow:'#ef4444',s:'classic'},
-  ijsslee:{n:'IJskristal-Slee',p:700,body:'#0284c7',trim:'#e0f2fe',runner:'#bae6fd',glow:'#38bdf8',s:'ice'},
-  cadeauslee:{n:'Cadeautjes-Slee',p:950,body:'#15803d',trim:'#ef4444',runner:'#fbbf24',glow:'#22c55e',s:'gifts'},
-  zuurstokslee:{n:'Zuurstok-Slee',p:1200,body:'#ffffff',trim:'#dc2626',runner:'#dc2626',glow:'#fca5a5',s:'candy'},
-  noorderlichtslee:{n:'Noorderlicht-Slee',p:1450,body:'#1e1b4b',trim:'#34d399',runner:'#38bdf8',glow:'#34d399',s:'aurora'},
-  rendierslee:{n:'Turbo-Rendierslee',p:1750,body:'#7f1d1d',trim:'#fde047',runner:'#fbbf24',glow:'#f97316',s:'turbo'},
-  goudenslee:{n:'Gouden Arrenslee',p:2100,body:'#d97706',trim:'#fef08a',runner:'#ffffff',glow:'#fde047',s:'royal'}
-};
-
-const MON={
-  gruwelboom:{n:'Gruwelijke Kerstboom',p:0},
-  scherven:{n:'Kerstbal Scherven',p:850},
-  krampus:{n:'Kerst-Krampus',p:1050},
-  yeti:{n:'Boze IJs-Yeti',p:1250},
-  bozenotenkraker:{n:'Grimmige Notenkraker',p:1450},
-  schoorsteenspook:{n:'Schoorsteen-Spook',p:1700},
-  koekmonster:{n:'Peperkoek-Monster',p:2000},
-  ijsbeest:{n:'IJspegel-Beest',p:2350}
-};
-
-function beep(f,d=.1,t='square',v=.04,s=0){
-  if(!S.snd)return;
-  try{
-    ac=ac||new(window.AudioContext||window.webkitAudioContext)();
-    const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;
-    o.type=t;o.frequency.setValueAtTime(f,n);
-    if(s)o.frequency.exponentialRampToValueAtTime(s,n+d);
-    g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);
-    o.connect(g);g.connect(ac.destination);o.start();o.stop(n+d);
-  }catch(e){}
-}
-
-const PU=['shield','magnet','turbo','boots','x2'];
-const ICON={shield:'🛡️',magnet:'🧲',turbo:'🦌',boots:'🎄',x2:'🎁'};
-const LBL={shield:'Sneeuwschild',magnet:'Kerstmagneet',turbo:'Rendier ×2',boots:'Elfensprong',x2:'Kerstbonus ×2'};
-
-const stars=Array.from({length:85},()=>({x:R()*W,y:R()*H,s:R()*2+.5,z:.05+R()*.3,a:.3+R()*.7}));
-const snow=Array.from({length:125},()=>({
-  x:R()*W,y:R()*H,r:1.4+R()*2.8,vy:.7+R()*1.6,vx:(R()-.5)*.9,ph:R()*6.28,z:.25+R()*.85
-}));
-
-let g,state='menu',acc=0,last=0,shake=0;
-const P={};
-
-function fit(){
-  const r=devicePixelRatio||1,b=cv.getBoundingClientRect();
-  cv.width=Math.max(1,Math.round(b.width*r));
-  cv.height=Math.max(1,Math.round(b.height*r));
-}
-addEventListener('resize',fit);
-
-function init(){
-  g={hy:[],day:S.timeMode==='day'?1:0,ph:0,sw:0,cam:0,dist:0,coins:0,combo:0,lastX:0,space:0,st:0,t:0,dead:0,pl:[{x:-300,y:380,w:1200}],sp:[],hz:[],en:[],co:[],pu:[],po:[],ob:[],pt:[],fx:[]};
-  g.lastX=900;
-  Object.assign(P,{x:100,y:300,w:28,h:42,vy:0,gr:false,coy:0,buf:0,air:1,shield:false,inv:0,magnet:0,turbo:0,boots:0,x2:0,run:0,held:false});
-  for(let i=0;i<6;i++)chunk();
-}
-
-function chunk(){
-  const d=Math.min(g.dist/600,1),last=g.pl[g.pl.length-1],gap=70+R()*(100+80*d),w=Math.max(170,360-120*d)+R()*60,
-  y=Math.max(240,Math.min(400,last.y+(R()-.5)*140)),x=g.lastX+gap;
-  g.pl.push({x,y,w});
-  if(R()<.3)g.sp.push({x:x+30+R()*(w*.4),y:y-14,w:32,h:14,c:0});
-  if(w>210&&R()<.15+.2*d)g.hz.push({x:x+w*.7,y:y-16,w:34,h:16});
-  if(w>200&&R()<.3+.25*d)g.en.push({x:x+w*.45,y:y-40,gy:y,w:34,h:34,min:x+8,max:x+w-42,dir:1,m:S.monSel[R()*S.monSel.length|0]||'gruwelboom'});
-  if(R()<.8)for(let i=0;i<5;i++)g.co.push({x:x+20+i*28,y:y-50-Math.sin(i/4*Math.PI)*40,r:8});
-  if(R()<.2)g.pu.push({x:x+w/2,y:y-70,r:18,k:PU[R()*PU.length|0]});
-  if(g.dist>50&&R()<.14)g.po.push({x:x+w*.3,y:y-90,r:28,k:'in'});
-  g.lastX=x+w;
-}
-
-function obst(x){const gap=165,t=40+R()*(H-80-gap);g.ob.push({x,t,gap,w:55});g.co.push({x:x+27,y:t+gap/2,r:9},{x:x-60,y:t+gap/2,r:9},{x:x+90,y:t+gap/2,r:9})}
-const hit=(a,b,c,d,e,f,h,i)=>a<e+h&&a+c>e&&b<f+i&&b+d>f;
-function burst(x,y,c,n=8){for(let i=0;i<n;i++)g.pt.push({x,y,vx:(R()-.5)*6,vy:(R()-.5)*6,r:R()*3+1.5,c,l:28})}
-function fxt(x,y,t){if(S.floatTxt)g.fx.push({x,y,t,l:36})}
-function die(){if(state!=='run')return;state='dead';g.dead=45;shake=18;if(PETS[S.pet]&&g.py!==undefined)burst(P.x-30,g.py-14,'#ffffff',16);beep(220,.5,'sawtooth',.08,40);burst(P.x+14,P.y+21,'#ef4444',26)}
-function hurt(){if(P.turbo>0||P.inv>0)return;if(P.shield){P.shield=false;P.inv=70;shake=9;burst(P.x+14,P.y+21,'#bae6fd',16);beep(160,.25,'sawtooth',.06,80);return}if(g.space&&--g.hp>0){P.inv=70;shake=9;burst(P.x+14,P.y+21,'#ef4444',14);beep(160,.25,'sawtooth',.06,80);return}die()}
-function fxUpd(){for(let i=g.pt.length;i--;){const p=g.pt[i];p.x+=p.vx;p.y+=p.vy;if(--p.l<=0)g.pt.splice(i,1)}for(let i=g.fx.length;i--;){const f=g.fx[i];f.y-=1;if(--f.l<=0)g.fx.splice(i,1)}}
-
-function step(){
-  g.t++;
-  if(S.timeMode==='day'){g.day+=(1-g.day)*.05}
-  else if(S.timeMode==='night'){g.day+=(0-g.day)*.05}
-  else{
-    if(g.ph===0){if(g.t>=360||g.dist>=300){g.ph=1;g.sw=g.t}}else if(g.t-g.sw>=780){g.ph++;g.sw=g.t}
-    g.day+=((g.ph%2)-g.day)*.03;
-  }
-  const sp=Math.min(6+g.dist/300,10.5)*(P.turbo>0?2:1);
-  P.x+=sp;g.dist=P.x/10|0;g.cam=P.x-150;P.run+=.3;
-  if(P.magnet>0)P.magnet--;if(P.boots>0)P.boots--;if(P.x2>0)P.x2--;
-  if(P.turbo>0){P.turbo--;if(g.t%2)g.pt.push({x:P.x,y:P.y+22,vx:-4,vy:(R()-.5)*2,r:3,c:g.t%4<2?'#ef4444':'#22c55e',l:14})}
-  else if(S.trail&&g.t%4===0){g.pt.push({x:P.x+4,y:P.y+24+(R()-.5)*14,vx:-1.8,vy:(R()-.5)*.8,r:2.1,c:'#ffffff',l:18})}
-  if(P.inv>0)P.inv--;if(P.buf>0)P.buf--;
-  fxUpd();
-  g.hy.push(P.y);if(g.hy.length>40)g.hy.shift();if(P.gr)g.gy=P.y+P.h;
-  const ft=P.y+P.h,d=ft-(g.gy===undefined?ft:g.gy),tg=(g.space||g.gy===undefined)?ft:g.gy+(d<0?d*.8:Math.min(d,12));
-  g.py=g.py===undefined?tg:g.py+(tg-g.py)*.3;
-  const pb=P.y+P.h;
-
-  if(g.space){
-    P.vy=Math.min(P.vy+.32,8);P.y+=P.vy;g.st--;
-    if(P.y<0){P.y=0;P.vy=0}
-    if(!g.po.length&&(!g.ob.length||g.ob[g.ob.length-1].x-P.x<300))obst(P.x+580);
-    for(const o of g.ob)if(P.x+P.w-4>o.x&&P.x+4<o.x+o.w&&(P.y<o.t||P.y+P.h>o.t+o.gap))hurt();
-    if(g.st<=0&&!g.po.some(p=>p.k==='out'))g.po.push({x:P.x+700,y:250,r:260,k:'out'});
-    if(P.y>H-P.h){P.y=H-P.h;P.vy=-8;hurt()}
-  }else{
-    if(g.lastX-P.x<1100)chunk();
-    P.vy=Math.min(P.vy+.6,14);P.y+=P.vy;
-    P.gr=false;
-    for(const p of g.pl)if(P.vy>=0&&pb<=p.y+4&&P.y+P.h>=p.y&&P.x+P.w-6>p.x&&P.x+6<p.x+p.w){P.y=p.y-P.h;P.vy=0;P.gr=true;P.air=1;g.combo=0}
-    for(const s of g.sp){if(s.c>0)s.c-=.1;if(P.vy>=0&&P.x+P.w>s.x&&P.x<s.x+s.w&&pb<=s.y+6&&P.y+P.h>=s.y){P.vy=-20;P.air=1;P.gr=false;s.c=1;burst(s.x+16,s.y,'#fbbf24');beep(300,.2,'sine',.06,900)}}
-    P.coy=P.gr?7:P.coy-1;
-    if(P.buf>0){
-      if(P.coy>0){P.vy=-15.5*(P.boots>0?1.3:1);P.coy=0;P.buf=0;P.gr=false;burst(P.x+14,P.y+42,'rgba(255,255,255,.7)',6);beep(380,.12,'square',.04,700)}
-      else if(P.air>0&&P.buf>=6){P.vy=-13.5*(P.boots>0?1.3:1);P.air=0;P.buf=0;burst(P.x+14,P.y+42,'#fde68a',10);beep(520,.12,'square',.04,900)}
-    }
-    for(const h of g.hz)if(hit(P.x+6,P.y+6,P.w-12,P.h-6,h.x+4,h.y,h.w-8,h.h))hurt();
-    for(let i=g.en.length;i--;){
-      const e=g.en[i];
-      if(e.v===undefined)e.v=R()<(e.m&&e.m!=='scherven'?.75:.45)?1+R()*1.5:0;
-      if(e.v){e.x+=e.v*e.dir;if(e.x<e.min||e.x>e.max)e.dir*=-1}
-      if(hit(P.x+4,P.y,P.w-8,P.h,e.x,e.y,e.w,e.h)){
-        if(P.turbo>0||(P.vy>0&&pb<=e.y+16)){
-          g.en.splice(i,1);P.vy=P.held?-14:-10;P.air=1;g.combo++;
-          const b=Math.min(g.combo,5);g.coins+=b;
-          fxt(e.x+17,e.y-10,'+'+b+(g.combo>1?' kerstcombo!':''));
-          burst(e.x+17,e.y+17,'#86efac',12);beep(480+g.combo*70,.14,'square',.05,900);
-        }else hurt();
-      }
-    }
-    if(P.y>H+160)die();
-  }
-
-  for(const p of g.po){
-    if(Math.hypot(P.x+14-p.x,P.y+21-p.y)<p.r+18){
-      if(p.k==='in'){g.space=1;g.hp=3;g.st=240;P.vy=-4;for(const k of['pl','sp','hz','en','co','pu','po'])g[k]=g[k].filter(o=>o.x+(o.w||0)<P.x);g.ob=[];burst(p.x,p.y,'#ef4444',26);beep(200,.5,'sine',.07,1200);shake=6;break}
-      else{g.space=0;g.po=[];g.ob=[];if(P.y>300)P.y=300;P.vy=0;g.pl.push({x:P.x+90,y:380,w:700});g.lastX=P.x+790;burst(p.x,p.y,'#fbbf24',26);beep(1200,.4,'sine',.07,300);break}
-    }
-  }
-  const mg=P.magnet>0;
-  for(let i=g.co.length;i--;){
-    const c=g.co[i],dx=P.x+14-c.x,dy=P.y+21-c.y,d=Math.hypot(dx,dy);
-    if(mg&&d<220&&d>1){c.x+=dx/d*10;c.y+=dy/d*10}
-    if(d<c.r+20){g.co.splice(i,1);g.coins+=P.x2>0?2:1;burst(c.x,c.y,'#fbbf24',4);beep(900+Math.min(g.coins,20)*15,.06,'sine',.04)}
-  }
-  for(let i=g.pu.length;i--;){
-    const u=g.pu[i];
-    if(Math.hypot(P.x+14-u.x,P.y+21-u.y)<u.r+20){
-      g.pu.splice(i,1);
-      if(u.k==='shield')P.shield=true;
-      else P[u.k]=u.k==='turbo'?120:u.k==='magnet'?420:600;
-      fxt(u.x,u.y-20,{shield:'Sneeuwschild!',turbo:'Rendier-Turbo ×2!',magnet:'Kerstmagneet!',boots:'Elfensprong!',x2:'Kerstbonus ×2!'}[u.k]);
-      burst(u.x,u.y,'#ffffff',12);beep(660,.2,'triangle',.06,1320);
-    }
-  }
-  if(g.t%40===0){const m=P.x-400;for(const k of['pl','sp','hz','en','co','pu','po','ob'])g[k]=g[k].filter(o=>o.x+(o.w||60)>m)}
-  $('d').textContent=g.dist;$('cn').textContent=S.coins+g.coins;
-  $('badge').textContent=g.space?'🛷 Sleevlucht '+'❤️'.repeat(Math.max(g.hp,0)):P.turbo>0?'🦌 Rendier ×2':P.magnet>0?'🧲 Kerstmagneet':P.boots>0?'🎄 Elfensprong':P.x2>0?'🎁 Kerstbonus ×2':P.shield?'🛡️ Sneeuwschild':'';
-}
-
-// ============================================================
-// BESNEEUWDE BERG MET KERSTHUIZEN & KERSTBOMEN OP DE BERGTOP
-// ============================================================
-function hillY(worldX){
-  const u=worldX*.0048;
-  return H-118-56*(.5+.32*Math.sin(u)+.18*Math.sin(u*2.1+1.2));
-}
-
-function drawXmasTree(tx,by,sc=1){
-  ctx.save();
-  ctx.translate(tx,by);ctx.scale(sc,sc);
-  ctx.fillStyle='#5c3a21';ctx.fillRect(-3.5,-9,7,10);
-  const tiers=[[-20,-8,0,-30,20,-8],[-15,-22,0,-43,15,-22],[-10,-35,0,-54,10,-35]];
-  tiers.forEach(([x1,y1,x2,y2,x3,y3],idx)=>{
-    ctx.fillStyle=idx%2?'#15803d':'#14532d';
-    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineTo(x3,y3);ctx.closePath();ctx.fill();
-    ctx.strokeStyle='#f8fafc';ctx.lineWidth=2.2;
-    ctx.beginPath();ctx.moveTo(x1+2,y1);ctx.lineTo(x2,y2+2);ctx.lineTo(x3-2,y3);ctx.stroke();
-  });
-  ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(0,-56,3.4,0,7);ctx.fill();
-  [[-7,-14,'#ef4444'],[7,-13,'#fbbf24'],[0,-27,'#38bdf8'],[-5,-38,'#ef4444'],[5,-37,'#fde047']].forEach(([bx,byy,col])=>{
-    ctx.fillStyle=col;ctx.beginPath();ctx.arc(bx,byy,2,0,7);ctx.fill();
-  });
-  ctx.restore();
-}
-
-function drawVillage(VW,OY,day){
-  const span=540,start=Math.floor((g.cam*.22-260)/span)*span;
-  const winGlow=day>.55?'rgba(254,240,138,.82)':'rgba(251,191,36,.98)';
-  const lightCols=['#ef4444','#22c55e','#facc15','#38bdf8'];
-
-  const house=(sx,worldCenterX,hw,hh,roofH,wallCol,roofCol,chimneySide)=>{
-    // Huisje staat op de berghelling met een besneeuwd terras/fundering zodat het nooit zweeft of oneindig lang is
-    const by=hillY(worldCenterX)+6;
-    const hx=sx-hw/2;
-
-    // Schoorsteen met rookwolkjes
-    const cx=chimneySide>0?hx+hw-22:hx+10;
-    ctx.fillStyle='#7f1d1d';
-    ctx.fillRect(cx,by-hh-roofH*.75,12,roofH*.75+6);
-    ctx.fillStyle='#f8fafc';
-    ctx.fillRect(cx-2,by-hh-roofH*.75-2,16,4);
-    for(let s=0;s<3;s++){
-      const puff=((g.t*.025+s*.33)%1);
-      ctx.fillStyle='rgba(241,245,249,'+(.38*(1-puff))+')';
-      ctx.beginPath();ctx.arc(cx+6+Math.sin(puff*5)*6,by-hh-roofH*.75-8-puff*26,3.5+puff*5.5,0,7);ctx.fill();
-    }
-
-    // Normale gevelhoogte (hh) op de berg
-    ctx.fillStyle=wallCol;
-    ctx.beginPath();ctx.roundRect(hx,by-hh,hw,hh+10,[2,2,4,4]);ctx.fill();
-    // Houten plint / sneeuwrand bij de grond
-    ctx.fillStyle='#e2e8f0';
-    ctx.beginPath();ctx.roundRect(hx-4,by+4,hw+8,8,4);ctx.fill();
-
-    // Puntdak + dikke sneeuwlaag
-    ctx.fillStyle=roofCol;
-    ctx.beginPath();
-    ctx.moveTo(hx-8,by-hh);ctx.lineTo(hx+hw/2,by-hh-roofH);ctx.lineTo(hx+hw+8,by-hh);
-    ctx.closePath();ctx.fill();
-
-    ctx.fillStyle='#f8fafc';
-    ctx.beginPath();
-    ctx.moveTo(hx-9,by-hh);ctx.lineTo(hx+hw/2,by-hh-roofH);ctx.lineTo(hx+hw+9,by-hh);
-    ctx.lineTo(hx+hw+4,by-hh+5);ctx.lineTo(hx+hw/2,by-hh-roofH+8);ctx.lineTo(hx-4,by-hh+5);
-    ctx.closePath();ctx.fill();
-
-    // Kleurrijke kerstlampjes langs de dakrand
-    const bulbs=Math.floor((hw+12)/13);
-    for(let i=0;i<=bulbs;i++){
-      const lx=hx-6+i*13,ly=by-hh+5+Math.sin(i)*1.5;
-      const col=lightCols[(i+Math.floor(g.t/18))%lightCols.length];
-      ctx.fillStyle=col;
-      ctx.beginPath();ctx.arc(lx,ly,2.1,0,7);ctx.fill();
-    }
-
-    // Warm verlichte ramen met kruisroeden
-    ctx.save();
-    ctx.shadowColor='#fbbf24';ctx.shadowBlur=day>.55?4:12;
-    ctx.fillStyle=winGlow;
-    const cols=hw>110?2:1;
-    for(let c=0;c<cols;c++){
-      const wx=cols===1?hx+hw/2-10:hx+16+c*(hw-52);
-      const wy=by-hh+14;
-      ctx.beginPath();ctx.roundRect(wx,wy,20,21,3.5);ctx.fill();
-      ctx.strokeStyle='#78350f';ctx.lineWidth=1.5;
-      ctx.beginPath();ctx.moveTo(wx+10,wy);ctx.lineTo(wx+10,wy+21);ctx.moveTo(wx,wy+10.5);ctx.lineTo(wx+20,wy+10.5);ctx.stroke();
-    }
-    // Zolderraampje
-    ctx.beginPath();ctx.arc(hx+hw/2,by-hh-roofH*.38,7,0,7);ctx.fill();
-    ctx.restore();
-
-    // Voordeur met kerstkrans
-    const dx=hx+hw/2-8,dy=by-22;
-    ctx.fillStyle='#451a03';
-    ctx.beginPath();ctx.roundRect(dx,dy,16,26,[7,7,0,0]);ctx.fill();
-    ctx.strokeStyle='#16a34a';ctx.lineWidth=2.5;
-    ctx.beginPath();ctx.arc(dx+8,dy+9,4,0,7);ctx.stroke();
-    ctx.fillStyle='#ef4444';ctx.beginPath();ctx.arc(dx+8,dy+5,1.4,0,7);ctx.fill();
-  };
-
-  for(let bx=start;bx<g.cam*.22+VW+span;bx+=span){
-    const camOff=g.cam*.22;
-    house(bx+70-camOff,bx+70,100,56,38,mx('#332940','#94a3b8',day),mx('#1e1b2e','#475569',day),1);
-    drawXmasTree(bx+152-camOff,hillY(bx+152)+6,.92);
-    house(bx+245-camOff,bx+245,126,64,46,mx('#3b1d2a','#cbd5e1',day),mx('#1f121b','#334155',day),-1);
-    drawXmasTree(bx+344-camOff,hillY(bx+344)+6,1.05);
-    house(bx+435-camOff,bx+435,108,58,40,mx('#1e323d','#94a3b8',day),mx('#0f1d26','#475569',day),1);
-  }
-}
-
-function drawSnow(VW,VH,OY,front){
-  const tm=(g?g.t:0)*.04;
-  ctx.fillStyle=front?'rgba(255,255,255,.92)':'rgba(224,242,254,.55)';
-  for(const f of snow){
-    if(front!==(f.z>.65))continue;
-    const sx=((f.x*VW/W-(g?g.cam:0)*f.z+Math.sin(tm+f.ph)*16)%VW+VW)%VW;
-    const sy=-OY+((f.y+tm*28*f.vy)%VH+VH)%VH;
-    ctx.beginPath();ctx.arc(sx,sy,f.r*(front?1:.75),0,7);ctx.fill();
-  }
-}
-
-function draw(){
-  const K=Math.min(cv.width/W,cv.height/H),VW=cv.width/K,VH=cv.height/K,OY=(VH-H)/2;
-  ctx.setTransform(1,0,0,1,0,0);
-  const sp=g.space,gr=ctx.createLinearGradient(0,0,0,cv.height);
-  if(sp){
-    gr.addColorStop(0,'#04111d');gr.addColorStop(.45,'#0f3b3e');gr.addColorStop(.8,'#1e1b4b');gr.addColorStop(1,'#06131f');
-  }else{
-    gr.addColorStop(0,mx('#06131f','#1e40af',g.day));
-    gr.addColorStop(.55,mx('#122c44','#60a5fa',g.day));
-    gr.addColorStop(1,mx('#1e3a5f','#e0f2fe',g.day));
-  }
-  ctx.fillStyle=gr;ctx.fillRect(0,0,cv.width,cv.height);
-  ctx.setTransform(K,0,0,K,0,OY*K);
-
-  for(const s of stars){
-    ctx.fillStyle='rgba(255,255,240,'+(s.a*(sp?1:.85*(1-g.day*.75)))+')';
-    ctx.fillRect(((s.x*VW/W-g.cam*s.z*(sp?3:1))%VW+VW)%VW,-OY+s.y/H*VH*(sp?1:.55),s.s,s.s);
-  }
-
-  drawSnow(VW,VH,OY,false);
-
-  if(!sp){
-    ctx.fillStyle=mx('#fef9c3','#fde047',g.day);
-    ctx.shadowColor='#fef08a';ctx.shadowBlur=18;
-    ctx.beginPath();ctx.arc(VW-170,-OY+84,28+g.day*5,0,7);ctx.fill();
-    ctx.shadowBlur=0;
-
-    // Achterste hoge sneeuwtoppen
-    ctx.fillStyle=mx('#132438','#94a3b8',g.day);
-    ctx.beginPath();ctx.moveTo(0,H+OY+120);
-    for(let x=0;x<=VW+20;x+=20){
-      const u=(x+g.cam*.1)*.004;
-      ctx.lineTo(x,H-175-95*(.5+.35*Math.sin(u)+.15*Math.cos(u*2.4)));
-    }
-    ctx.lineTo(VW+20,H+OY+120);ctx.fill();
-
-    // Kerstdorp (huizen en kerstbomen staan precies op hillY)
-    drawVillage(VW,OY,g.day);
-
-    // Voorste besneeuwde berghelling die het hele onderste scherm bedekt
-    const mGrad=ctx.createLinearGradient(0,H-210,0,H+OY+120);
-    mGrad.addColorStop(0,mx('#cbd5e1','#ffffff',g.day));
-    mGrad.addColorStop(.28,mx('#64748b','#e2e8f0',g.day));
-    mGrad.addColorStop(1,mx('#1e293b','#94a3b8',g.day));
-    ctx.fillStyle=mGrad;
-    ctx.beginPath();ctx.moveTo(0,H+OY+120);
-    for(let x=0;x<=VW+20;x+=16){
-      ctx.lineTo(x,hillY(x+g.cam*.22));
-    }
-    ctx.lineTo(VW+20,H+OY+120);ctx.fill();
-
-    // Glinsterende sneeuwrand bovenop de bergkam
-    ctx.strokeStyle=mx('#e2e8f0','#ffffff',g.day);
-    ctx.lineWidth=4;
-    ctx.beginPath();
-    for(let x=0;x<=VW+20;x+=16){
-      const y=hillY(x+g.cam*.22);
-      if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
-    }
-    ctx.stroke();
-  }
-
-  ctx.save();
-  const sx=shake>.5?(R()-.5)*shake:0,sy=shake>.5?(R()-.5)*shake:0;shake*=.9;
-  ctx.translate(-g.cam+sx,sy);
-
-  for(const p of g.pl){
-    if(p.x>g.cam+VW||p.x+p.w<g.cam)continue;
-    ctx.fillStyle='#475569';
-    ctx.beginPath();ctx.roundRect(p.x,p.y,p.w,H-p.y+OY+600,10);ctx.fill();
-    ctx.fillStyle='#f8fafc';
-    ctx.beginPath();ctx.roundRect(p.x,p.y,p.w,15,[10,10,5,5]);ctx.fill();
-    ctx.fillStyle='#bae6fd';
-    for(let ix=p.x+16;ix<p.x+p.w-16;ix+=36){
-      ctx.beginPath();ctx.moveTo(ix,p.y+15);ctx.lineTo(ix+4,p.y+23);ctx.lineTo(ix+8,p.y+15);ctx.fill();
-    }
-  }
-
-  for(const s of g.sp){
-    const c=s.c*7;
-    ctx.fillStyle='#cbd5e1';ctx.fillRect(s.x+6,s.y+8+c,s.w-12,6-c);
-    ctx.fillStyle='#dc2626';ctx.beginPath();ctx.roundRect(s.x,s.y+c,s.w,8,4);ctx.fill();
-    ctx.fillStyle='#ffffff';ctx.fillRect(s.x+8,s.y+c,5,8);ctx.fillRect(s.x+20,s.y+c,5,8);
-  }
-
-  ctx.fillStyle='#334155';
-  ctx.strokeStyle='#0f172a';
-  ctx.lineWidth=1.4;
-  for(const h of g.hz){
-    ctx.beginPath();
-    for(let i=0;i<3;i++){const x=h.x+i*h.w/3;ctx.moveTo(x,h.y+h.h);ctx.lineTo(x+h.w/6,h.y);ctx.lineTo(x+h.w/3,h.y+h.h)}
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-  }
-
-  for(const o of g.ob){
-    ctx.fillStyle='#dc2626';
-    ctx.fillRect(o.x,-OY-50,o.w,o.t+OY+50);
-    ctx.fillRect(o.x,o.t+o.gap,o.w,H+OY+50);
-    ctx.fillStyle='#f8fafc';
-    for(let sy2=-OY-40;sy2<o.t-14;sy2+=28)ctx.fillRect(o.x,sy2,o.w,11);
-    for(let sy2=o.t+o.gap+14;sy2<H+OY+40;sy2+=28)ctx.fillRect(o.x,sy2,o.w,11);
-    ctx.fillStyle='#fbbf24';
-    ctx.fillRect(o.x-4,o.t-12,o.w+8,12);
-    ctx.fillRect(o.x-4,o.t+o.gap,o.w+8,12);
-  }
-
-  for(const p of g.po){
-    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(g.t*.05);
-    ctx.shadowColor=p.k==='in'?'#ef4444':'#22c55e';ctx.shadowBlur=18;
-    ctx.fillStyle=p.k==='in'?'#15803d':'#b91c1c';
-    ctx.beginPath();ctx.arc(0,0,p.r,0,7);ctx.fill();
-    ctx.strokeStyle='#fef08a';ctx.lineWidth=3.5;ctx.setLineDash([10,8]);ctx.stroke();
-    ctx.restore();
-  }
-
-  ctx.shadowColor='#fbbf24';ctx.shadowBlur=8;
-  for(const c of g.co){
-    ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.arc(c.x,c.y,c.r,0,7);ctx.fill();
-    ctx.fillStyle='#fef08a';ctx.beginPath();ctx.arc(c.x-2,c.y-2,3,0,7);ctx.fill();
-  }
-  ctx.shadowBlur=0;
-
-  for(const u of g.pu){
-    const col={shield:'#38bdf8',magnet:'#ef4444',turbo:'#16a34a',boots:'#f59e0b',x2:'#dc2626'}[u.k];
-    const by=u.y+Math.sin(g.t*.1)*4;
-    ctx.fillStyle='#fbbf24';ctx.fillRect(u.x-4,by-u.r-4,8,5);
-    ctx.shadowColor=col;ctx.shadowBlur=14;ctx.fillStyle=col;
-    ctx.beginPath();ctx.arc(u.x,by,u.r,0,7);ctx.fill();
-    ctx.shadowBlur=0;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
-    ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='17px sans-serif';
-    ctx.fillText(ICON[u.k],u.x,by+6);
-    ctx.font='bold 10.5px sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#06131f';
-    ctx.strokeText(LBL[u.k],u.x,by+u.r+13);ctx.fillText(LBL[u.k],u.x,by+u.r+13);
-  }
-
-  for(const e of g.en){
-    ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(e.x+17,e.gy,15,3.5,0,0,7);ctx.fill();
-    ctx.save();ctx.translate(0,Math.sin(g.t*.05+e.min)*2);
-    monArt(e);
-    ctx.restore();
-  }
-
-  for(const p of g.pt){ctx.globalAlpha=Math.min(1,p.l/14);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}
-  ctx.globalAlpha=1;
-
-  drawPet();
-  if(!(P.inv>0&&g.t%6<3)&&state!=='dead')player(false);
-
-  ctx.fillStyle='#fef08a';ctx.font='bold 15px sans-serif';ctx.textAlign='center';
-  for(const f of g.fx){ctx.globalAlpha=Math.min(1,f.l/20);ctx.fillText(f.t,f.x,f.y)}
-  ctx.globalAlpha=1;ctx.restore();
-
-  drawSnow(VW,VH,OY,true);
-}
-
-function santaHat(c,x,y,sc=1,ang=0){
-  c.save();
-  c.translate(x,y);c.rotate(ang);c.scale(sc,sc);
-  c.fillStyle='#dc2626';
-  c.beginPath();
-  c.moveTo(-8,0);c.quadraticCurveTo(-2,-14,9,-12);c.quadraticCurveTo(5,-4,8,0);
-  c.closePath();c.fill();
-  c.fillStyle='#ffffff';
-  c.beginPath();c.roundRect(-9,-2.5,18,4.2,2.1);c.fill();
-  c.beginPath();c.arc(9.5,-11.5,2.7,0,7);c.fill();
-  c.restore();
-}
-
-// ============================================================
-// 15 PUUR KERST-PERSONAGES (KERSTMAN, SNEEUWPOP, KAARS, BOOM...)
-// ============================================================
-function player(isPreview){
-  const k=SK[S.skin]||SK.elf;
-  ctx.save();
-  ctx.translate(P.x+P.w/2,P.y+P.h/2);
-
-  if(g.space&&!isPreview){
-    ctx.rotate(P.vy*.045);
-    rocket(S.rocket,g.t);
-    ctx.restore();
-    return;
-  }
-
-  ctx.rotate(isPreview?0:Math.max(-.28,Math.min(.28,P.vy*.02)));
-
-  if(P.shield&&!isPreview){
-    ctx.fillStyle='rgba(186,230,253,.24)';ctx.strokeStyle='#38bdf8';ctx.lineWidth=2;
-    ctx.beginPath();ctx.arc(0,0,26,0,7);ctx.fill();ctx.stroke();
-  }
-
-  if((S.glow||P.turbo>0)&&!isPreview){
-    ctx.shadowColor=P.turbo>0?'#22c55e':k.glow;
-    ctx.shadowBlur=P.turbo>0?14:7;
-  }else if(S.glow&&isPreview){
-    ctx.shadowColor=k.glow;ctx.shadowBlur=5;
-  }
-
-  const l=P.gr?Math.sin(P.run)*6:4;
-  const s=S.skin||'elf';
-  const swArm=P.gr?Math.sin(P.run)*5:-3;
-
-  const eyes=(y=-13,col='#0f172a')=>{
-    ctx.fillStyle=col;
-    ctx.beginPath();ctx.arc(-3,y,1.5,0,7);ctx.arc(3.5,y,1.5,0,7);ctx.fill();
-  };
-  const mouth=(y=-8.8,col='#0f172a')=>{
-    ctx.strokeStyle=col;ctx.lineWidth=1.15;ctx.lineCap='round';
-    ctx.beginPath();ctx.arc(0.3,y,2.1,.2,2.9);ctx.stroke();
-  };
-  const arms=(col,yTop=-3,yBot=6)=>{
-    ctx.strokeStyle=col;ctx.lineWidth=3.1;ctx.lineCap='round';
-    ctx.beginPath();
-    ctx.moveTo(-8,yTop);ctx.lineTo(-12.5,yBot+swArm*.6);
-    ctx.moveTo(8,yTop);ctx.lineTo(12.5,yBot-swArm*.6);
-    ctx.stroke();
-  };
-
-  if(s==='sneeuwpop'){
-    ctx.fillStyle='#f8fafc';
-    ctx.beginPath();ctx.arc(0,11,10.5,0,7);ctx.fill();
-    ctx.beginPath();ctx.arc(0,-2,8.5,0,7);ctx.fill();
-    ctx.beginPath();ctx.arc(0,-14,6.8,0,7);ctx.fill();
-    ctx.strokeStyle='#78350f';ctx.lineWidth=2;
-    ctx.beginPath();ctx.moveTo(-7,-3);ctx.lineTo(-14,-8);ctx.moveTo(7,-3);ctx.lineTo(14,-8);ctx.stroke();
-    ctx.fillStyle='#1c1917';
-    ctx.beginPath();ctx.arc(0,-4,1.3,0,7);ctx.arc(0,0,1.3,0,7);ctx.arc(0,9,1.5,0,7);ctx.fill();
-    ctx.fillStyle='#dc2626';ctx.fillRect(-6,-8.5,12,3);ctx.fillRect(2,-6,3,7);
-    eyes(-15,'#09090b');
-    ctx.fillStyle='#f97316';ctx.beginPath();ctx.moveTo(0,-13.5);ctx.lineTo(8,-12.5);ctx.lineTo(0,-11.5);ctx.fill();
-    ctx.fillStyle='#18181b';ctx.fillRect(-8,-20,16,2.5);ctx.fillRect(-5.5,-29,11,9);
-    ctx.fillStyle='#dc2626';ctx.fillRect(-5.5,-22,11,2);
-    ctx.restore();return;
-  }
-
-  if(s==='kaars'){
-    ctx.fillStyle='#d97706';ctx.fillRect(-6+l*.4,15,4.5,6);ctx.fillRect(1.5-l*.4,15,4.5,6);
-    ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.ellipse(0,15,11,3.5,0,0,7);ctx.fill();
-    ctx.fillStyle='#dc2626';ctx.beginPath();ctx.roundRect(-7.5,-10,15,25,3);ctx.fill();
-    ctx.fillStyle='#fef2f2';
-    ctx.beginPath();ctx.roundRect(-7.5,-10,15,5,3);ctx.fill();
-    ctx.fillRect(-5,-6,2.5,6);ctx.fillRect(3,-6,2.5,4.5);
-    ctx.strokeStyle='#1c1917';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(0,-14);ctx.stroke();
-    const fl=Math.sin((g?g.t:0)*.3)*1.2;
-    ctx.fillStyle='#f97316';ctx.beginPath();ctx.ellipse(fl*.5,-19,4,6.5,0,0,7);ctx.fill();
-    ctx.fillStyle='#fef08a';ctx.beginPath();ctx.ellipse(fl*.4,-18.5,2,4,0,0,7);ctx.fill();
-    eyes(1,'#fef08a');
-    ctx.strokeStyle='#fef08a';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(.3,4.5,2.5,.2,2.9);ctx.stroke();
-    ctx.restore();return;
-  }
-
-  if(s==='kerstboom'){
-    ctx.fillStyle='#78350f';ctx.fillRect(-4+l*.3,14,3.5,7);ctx.fillRect(.5-l*.3,14,3.5,7);
-    arms('#14532d',2,8);
-    ctx.fillStyle='#15803d';
-    ctx.beginPath();ctx.moveTo(-13,14);ctx.lineTo(0,0);ctx.lineTo(13,14);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#16a34a';
-    ctx.beginPath();ctx.moveTo(-11,4);ctx.lineTo(0,-10);ctx.lineTo(11,4);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#22c55e';
-    ctx.beginPath();ctx.moveTo(-8,-6);ctx.lineTo(0,-20);ctx.lineTo(8,-6);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(0,-22,3.5,0,7);ctx.fill();
-    [[-5,9,'#ef4444'],[5,10,'#fbbf24'],[-4,0,'#38bdf8'],[4,-1,'#ef4444']].forEach(([bx,by,col])=>{
-      ctx.fillStyle=col;ctx.beginPath();ctx.arc(bx,by,2,0,7);ctx.fill();
-    });
-    eyes(-11,'#09090b');
-    ctx.restore();return;
-  }
-
-  if(s==='kerstman'){
-    ctx.fillStyle='#1c1917';ctx.fillRect(-6.5+l*.45,10,5,11);ctx.fillRect(1.5-l*.45,10,5,11);
-    arms('#dc2626',-3,6);
-    ctx.fillStyle='#dc2626';ctx.beginPath();ctx.roundRect(-10,-6,20,17,5);ctx.fill();
-    ctx.fillStyle='#ffffff';ctx.fillRect(-2,-6,4,17);ctx.fillRect(-10,8,20,3);
-    ctx.fillStyle='#1c1917';ctx.fillRect(-10,4,20,3);
-    ctx.strokeStyle='#fbbf24';ctx.lineWidth=1.5;ctx.strokeRect(-2.5,3.5,5,4);
-    ctx.fillStyle='#f5cbb0';ctx.beginPath();ctx.arc(0,-13,8.5,0,7);ctx.fill();
-    ctx.fillStyle='#ffffff';
-    ctx.beginPath();ctx.moveTo(-8,-12);ctx.quadraticCurveTo(-9,2,0,4);ctx.quadraticCurveTo(9,2,8,-12);ctx.closePath();ctx.fill();
-    eyes(-14.5);
-    mouth(-9.2);
-    santaHat(ctx,0,-19,1.15);
-    ctx.restore();return;
-  }
-
-  if(s==='peperkoek'){
-    ctx.fillStyle='#b45309';
-    ctx.fillRect(-6+l*.45,9,4.5,12);ctx.fillRect(1.5-l*.45,9,4.5,12);
-    arms('#b45309',-3,5);
-    ctx.beginPath();ctx.roundRect(-8,-6,16,16,5);ctx.fill();
-    ctx.beginPath();ctx.arc(0,-13,8.2,0,7);ctx.fill();
-    ctx.strokeStyle='#ffffff';ctx.lineWidth=1.5;
-    ctx.beginPath();ctx.moveTo(-6,8);ctx.lineTo(-3,6);ctx.lineTo(0,8);ctx.lineTo(3,6);ctx.lineTo(6,8);ctx.stroke();
-    ctx.fillStyle='#ef4444';ctx.beginPath();ctx.arc(0,-1,1.8,0,7);ctx.fill();
-    ctx.fillStyle='#22c55e';ctx.beginPath();ctx.arc(0,4,1.8,0,7);ctx.fill();
-    eyes(-14,'#ffffff');
-    ctx.strokeStyle='#ffffff';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(0,-10,2.8,.2,2.9);ctx.stroke();
-    santaHat(ctx,0,-19.5,1.02);
-    ctx.restore();return;
-  }
-
-  if(s==='notenkraker'){
-    ctx.fillStyle='#f8fafc';ctx.fillRect(-5.5+l*.45,9,4.2,12);ctx.fillRect(1.3-l*.45,9,4.2,12);
-    arms('#dc2626',-3,5);
-    ctx.fillStyle='#dc2626';ctx.fillRect(-8,-6,16,15);
-    ctx.strokeStyle='#fbbf24';ctx.lineWidth=1.4;
-    ctx.beginPath();ctx.moveTo(-6,-2);ctx.lineTo(6,-2);ctx.moveTo(-6,3);ctx.lineTo(6,3);ctx.stroke();
-    ctx.fillStyle='#f5cbb0';ctx.beginPath();ctx.arc(0,-13,8,0,7);ctx.fill();
-    ctx.fillStyle='#ffffff';ctx.fillRect(-4,-9,8,4);
-    eyes(-14.5);
-    ctx.fillStyle='#1e293b';ctx.fillRect(-6.5,-28,13,10);
-    ctx.fillStyle='#fbbf24';ctx.fillRect(-7,-20,14,2.5);
-    ctx.restore();return;
-  }
-
-  if(s==='engel'){
-    ctx.fillStyle='#fef3c7';ctx.fillRect(-5+l*.45,9,3.8,12);ctx.fillRect(1.2-l*.45,9,3.8,12);
-    arms('#fef08a',-3,5);
-    ctx.fillStyle='#fef08a';
-    ctx.beginPath();ctx.ellipse(-10,-2,5,8,-.4,0,7);ctx.ellipse(10,-2,5,8,.4,0,7);ctx.fill();
-    ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(-7,-6);ctx.lineTo(7,-6);ctx.lineTo(10,15);ctx.lineTo(-10,15);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#f5cbb0';ctx.beginPath();ctx.arc(0,-13,8,0,7);ctx.fill();
-    ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(0,-15,8.4,Math.PI,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='#facc15';ctx.lineWidth=1.8;ctx.beginPath();ctx.ellipse(0,-23.5,6.5,2,0,0,7);ctx.stroke();
-    eyes(-13);mouth(-9);ctx.restore();return;
-  }
-
-  if(s==='ijskoningin'){
-    ctx.fillStyle='#bae6fd';ctx.fillRect(-5.2+l*.45,9,4,12);ctx.fillRect(1.2-l*.45,9,4,12);
-    arms('#7dd3fc',-3,6);
-    ctx.fillStyle='#38bdf8';ctx.beginPath();ctx.moveTo(-7,-6);ctx.lineTo(7,-6);ctx.lineTo(11,16);ctx.lineTo(-11,16);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#e0f2fe';ctx.beginPath();ctx.arc(0,-13,8,0,7);ctx.fill();
-    ctx.fillStyle='#bae6fd';ctx.beginPath();ctx.arc(0,-15,8.5,Math.PI,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#7dd3fc';ctx.beginPath();ctx.moveTo(-6,-20);ctx.lineTo(-3,-26);ctx.lineTo(0,-21);ctx.lineTo(3,-26);ctx.lineTo(6,-20);ctx.closePath();ctx.fill();
-    eyes(-13,'#0284c7');mouth(-9,'#0369a1');ctx.restore();return;
-  }
-
-  if(s==='pinguin'){
-    ctx.fillStyle='#f97316';ctx.fillRect(-6+l*.45,15,5,5);ctx.fillRect(1-l*.45,15,5,5);
-    ctx.fillStyle='#0f172a';ctx.beginPath();ctx.ellipse(0,1,10,15,0,0,7);ctx.fill();
-    ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(0,3,6.5,11,0,0,7);ctx.fill();
-    ctx.fillStyle='#0f172a';ctx.beginPath();ctx.arc(0,-13,7.8,0,7);ctx.fill();
-    ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(-2.5,-13.5,2,0,7);ctx.arc(3,-13.5,2,0,7);ctx.fill();
-    eyes(-13.5);
-    ctx.fillStyle='#f97316';ctx.beginPath();ctx.moveTo(-2,-11);ctx.lineTo(4,-10);ctx.lineTo(-2,-9);ctx.fill();
-    santaHat(ctx,0,-19,1.02);ctx.restore();return;
-  }
-
-  if(s==='rendierheld'){
-    ctx.fillStyle='#78350f';ctx.fillRect(-5.5+l*.45,9,4.2,12);ctx.fillRect(1.3-l*.45,9,4.2,12);
-    arms('#92400e',-3,5);
-    ctx.fillStyle='#92400e';ctx.beginPath();ctx.roundRect(-8,-6,16,16,4);ctx.fill();
-    ctx.fillStyle='#fef3c7';ctx.beginPath();ctx.ellipse(0,2,4.5,6.5,0,0,7);ctx.fill();
-    ctx.fillStyle='#92400e';ctx.beginPath();ctx.arc(0,-13,8.5,0,7);ctx.fill();
-    ctx.strokeStyle='#fbbf24';ctx.lineWidth=2;
-    ctx.beginPath();ctx.moveTo(-4,-20);ctx.lineTo(-7,-28);ctx.moveTo(-6,-24);ctx.lineTo(-2,-26);ctx.moveTo(4,-20);ctx.lineTo(7,-28);ctx.moveTo(6,-24);ctx.lineTo(2,-26);ctx.stroke();
-    eyes(-14.5);
-    ctx.fillStyle='#ef4444';ctx.beginPath();ctx.arc(2.5,-11,2.6,0,7);ctx.fill();
-    ctx.restore();return;
-  }
-
-  if(s==='cadeau'){
-    ctx.fillStyle='#16a34a';ctx.fillRect(-5+l*.45,11,4,10);ctx.fillRect(1-l*.45,11,4,10);
-    arms('#dc2626',-2,6);
-    ctx.fillStyle='#dc2626';ctx.beginPath();ctx.roundRect(-10,-11,20,22,3);ctx.fill();
-    ctx.fillStyle='#facc15';ctx.fillRect(-2.2,-11,4.4,22);ctx.fillRect(-10,-2.2,20,4.4);
-    ctx.beginPath();ctx.arc(-2.5,-13.5,2.5,0,7);ctx.arc(2.5,-13.5,2.5,0,7);ctx.fill();
-    eyes(-1);mouth(3.5,'#ffffff');
-    ctx.restore();return;
-  }
-
-  if(s==='noordpool'){
-    ctx.fillStyle='#1e293b';ctx.fillRect(-5.5+l*.45,9,4.2,12);ctx.fillRect(1.3-l*.45,9,4.2,12);
-    arms('#1e3a8a',-3,6);
-    ctx.fillStyle='#1e3a8a';ctx.beginPath();ctx.moveTo(-8.5,-6);ctx.lineTo(8.5,-6);ctx.lineTo(11,16);ctx.lineTo(-11,16);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(-3,4,1.5,0,7);ctx.arc(4,9,1.5,0,7);ctx.fill();
-    ctx.fillStyle='#f5cbb0';ctx.beginPath();ctx.arc(0,-13,8.5,0,7);ctx.fill();
-    ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(-7,-11);ctx.lineTo(7,-11);ctx.lineTo(0,8);ctx.closePath();ctx.fill();
-    eyes(-14.5,'#2563eb');
-    mouth(-9.5);
-    ctx.fillStyle='#1d4ed8';ctx.beginPath();ctx.moveTo(-10,-19);ctx.lineTo(0,-31);ctx.lineTo(10,-19);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#ffffff';ctx.fillRect(-10,-20,20,3);
-    ctx.restore();return;
-  }
-
-  // Standaard: Kerst-Elf (met plukje bruin haar dat onder de kerstmuts uitpiept)
-  ctx.fillStyle='#dc2626';ctx.fillRect(-5.5+l*.45,8,4.2,13);ctx.fillRect(1.3-l*.45,8,4.2,13);
-  arms('#16a34a',-3,6);
-  ctx.fillStyle='#16a34a';ctx.beginPath();ctx.moveTo(-8,-6);ctx.lineTo(8,-6);ctx.lineTo(10,15);ctx.lineTo(-10,15);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#1c1917';ctx.fillRect(-8.5,3,17,2.8);
-  ctx.fillStyle='#fbbf24';ctx.fillRect(-2,2.5,4,3.8);
-  ctx.fillStyle='#f5cbb0';ctx.beginPath();ctx.arc(0,-13,8.5,0,7);ctx.fill();
-  // Klein plukje bruin haar onder de rand van de muts
-  ctx.fillStyle='#5c3a21';
-  ctx.beginPath();
-  ctx.arc(-7.5,-16.5,2.2,0,7);
-  ctx.arc(7.5,-16.5,2.2,0,7);
-  ctx.moveTo(-5,-18.5);ctx.lineTo(-2,-16);ctx.lineTo(0.5,-18.5);ctx.lineTo(3,-16.2);ctx.lineTo(5.5,-18.5);
-  ctx.fill();
-  eyes(-13.5);
-  mouth(-9);
-  santaHat(ctx,0,-19,1.08);
-  ctx.restore();
-}
-
-// ============================================================
-// 10 WINTERSE MAATJES (RENDIER, SNEEUWWITTE UIL, KERSTBALLETJE...)
-// ============================================================
-function petArt(c,k,t){
-  const l=Math.sin(t)*2.2;
-  const E=(x,y,rx,ry,col,r=0)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,r,0,7);c.fill()};
-  const T=(a,b,d,e,f,h,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.lineTo(f,h);c.fill()};
-  const legs=(col,dx=5)=>{E(-dx+l,-2,2,3.8,col);E(-dx+3-l,-2,2,3.8,col);E(dx-3+l,-2,2,3.8,col);E(dx-l,-2,2,3.8,col)};
-
-  if(k==='rendier'){
-    legs('#78350f',6);
-    E(0,-10,11,7,'#92400e');
-    E(10,-16,5.5,5,'#92400e');
-    c.strokeStyle='#fbbf24';c.lineWidth=1.8;
-    c.beginPath();c.moveTo(8,-20);c.lineTo(6,-28);c.moveTo(6,-24);c.lineTo(10,-26);c.moveTo(11,-20);c.lineTo(13,-28);c.stroke();
-    E(12,-17,1.4,1.4,'#09090b');
-    E(15.5,-15,2.2,2,'#ef4444');
-  }else if(k==='uil'){
-    const fy=-11+Math.sin(t)*3.2,wf=Math.sin(t*1.8)*5.5;
-    T(-6,fy+1,-15,fy-2,-11,fy+5,'#e2e8f0');
-    E(0,fy,7.8,6.5,'#ffffff');
-    E(6.5,fy-5.5,5.4,4.8,'#ffffff');
-    E(5.2,fy-6,1.8,1.8,'#facc15');E(8.6,fy-6,1.8,1.8,'#facc15');
-    E(5.5,fy-6,.9,.9,'#09090b');E(8.9,fy-6,.9,.9,'#09090b');
-    T(6.5,fy-4,8.5,fy-4,7.5,fy-1.8,'#f59e0b');
-    c.fillStyle='#f8fafc';
-    c.beginPath();c.moveTo(1,fy-1);c.quadraticCurveTo(-5,fy-14+wf,-13,fy-3+wf);c.closePath();c.fill();
-    santaHat(c,6.5,fy-9.5,.55);
-  }else if(k==='kerstbal'){
-    // Kerstballetje: alleen glanzende kerstbal met grote ogen en kleine trippelende beentjes!
-    const bob=Math.abs(Math.sin(t))*1.5;
-    // Kleine beentjes & voetjes
-    c.strokeStyle='#1c1917';c.lineWidth=2.1;c.lineCap='round';
-    c.beginPath();
-    c.moveTo(-3.2,-6.5);c.lineTo(-4.2+l*.9,-1.2);c.lineTo(-2+l*.9,-1.2);
-    c.moveTo(3.2,-6.5);c.lineTo(4.2-l*.9,-1.2);c.lineTo(6.4-l*.9,-1.2);
-    c.stroke();
-    const cy=-14.5-bob;
-    // Gouden kroontje & ophangringetje
-    c.strokeStyle='#fbbf24';c.lineWidth=1.4;
-    c.beginPath();c.arc(0,cy-11,2,0,7);c.stroke();
-    c.fillStyle='#f59e0b';c.beginPath();c.roundRect(-3,cy-9.6,6,2.8,1);c.fill();
-    // Rode kerstbal met diepte
-    E(0,cy,8.5,8.5,'#dc2626');
-    E(-1.5,cy-1.5,6.8,6.8,'#ef4444');
-    // Glansvlekje
-    E(-3.8,cy-4.2,1.8,1.2,'rgba(255,255,255,.75)',-.5);
-    // Grote schattige ogen
-    E(-1.8,cy-.3,2.3,2.5,'#ffffff');E(3.2,cy-.3,2.3,2.5,'#ffffff');
-    E(-1.2,cy-.2,1.2,1.3,'#09090b');E(3.8,cy-.2,1.2,1.3,'#09090b');
-    E(-1.6,cy-.7,.55,.55,'#ffffff');E(3.4,cy-.7,.55,.55,'#ffffff');
-  }else if(k==='sneeuwvos'){
-    E(-12,-11,7,3.5,'#f8fafc',-.4);
-    legs('#cbd5e1',5.5);
-    E(0,-9,9.5,6,'#ffffff');
-    E(9,-13,5.2,4.5,'#ffffff');
-    T(6,-17,8,-22,10,-17,'#e2e8f0');T(10,-17,12,-22,13,-17,'#e2e8f0');
-    E(11,-14,1.3,1.3,'#0284c7');E(14,-12.5,1.3,1.1,'#09090b');
-  }else if(k==='babypinguin'){
-    E(-3+l,-2,2.5,1.8,'#f97316');E(3-l,-2,2.5,1.8,'#f97316');
-    E(0,-9,6.5,8,'#1e293b');E(1,-8.5,4.2,6,'#ffffff');
-    E(1,-16,5,4.5,'#1e293b');E(2.5,-16.5,1.3,1.3,'#ffffff');
-    T(5,-16,8.5,-15,5,-14,'#f97316');
-    santaHat(c,1,-20,.55);
-  }else if(k==='ijsbeer'){
-    legs('#e2e8f0',6);
-    E(0,-10,11.5,7.5,'#ffffff');
-    E(10,-14,6,5.5,'#ffffff');
-    E(7,-19,2.2,2.2,'#f8fafc');E(12,-14.5,1.3,1.3,'#09090b');E(15.5,-13,1.6,1.3,'#09090b');
-    // Blauwe winterhalsband met gouden belletje
-    c.strokeStyle='#0284c7';c.lineWidth=2.6;
-    c.beginPath();c.moveTo(5,-11.5);c.lineTo(12,-10);ctx.stroke();
-    E(9,-9.5,1.8,1.8,'#facc15');
-  }else if(k==='kerstelfje'){
-    E(-2+l,-2,1.8,4,'#dc2626');E(2-l,-2,1.8,4,'#dc2626');
-    E(0,-9,5,5.5,'#16a34a');
-    E(0,-16,4.5,4.5,'#f5cbb0');
-    santaHat(c,0,-19.5,.6);
-  }else if(k==='koekhond'){
-    legs('#92400e',5.5);
-    E(0,-9,9.5,5.5,'#b45309');
-    E(9,-13,5,4.5,'#b45309');
-    E(7,-12,2,4,'#78350f');
-    E(11,-14,1.3,1.3,'#ffffff');E(14,-12.5,1.4,1.2,'#ef4444');
-  }else if(k==='kerstbel'){
-    const fy=-11+Math.sin(t)*2.4;
-    c.fillStyle='#facc15';
-    c.beginPath();c.moveTo(-6,fy+5);c.quadraticCurveTo(-5,fy-7,0,fy-7);c.quadraticCurveTo(5,fy-7,6,fy+5);c.closePath();c.fill();
-    E(0,fy+6,2.2,2.2,'#b45309');
-    E(0,fy-7.5,2.5,1.5,'#dc2626');
-  }else{
-    const fy=-12+Math.sin(t)*2.6;
-    c.fillStyle='#fef08a';
-    c.beginPath();
-    for(let i=0;i<10;i++){
-      const r=i%2?3.5:8.5,a=i*Math.PI/5+t*.4;
-      c.lineTo(Math.cos(a)*r,fy+Math.sin(a)*r);
-    }
-    c.closePath();c.fill();
-  }
-}
-
-// ============================================================
-// 8 MOOIE KERSTSLEEËN (MET CADEAUTJES OP DE ACHTERBANK!)
-// ============================================================
-function rocket(rk,t){
-  const r=ROCK[rk||S.rocket]||ROCK.houtslee;
-  const fl=Math.sin((t||0)*.6)*2.5;
-  ctx.save();
-  ctx.shadowColor=r.glow;ctx.shadowBlur=11;
-
-  // Glinsterend sneeuwspoor achter de slee
-  ctx.fillStyle=r.glow;
-  ctx.beginPath();ctx.moveTo(-25,3);ctx.lineTo(-39-fl,6);ctx.lineTo(-25,9);ctx.closePath();ctx.fill();
-
-  // Zachte rode/gouden zitkussens op de bank
-  ctx.fillStyle='#7f1d1d';
-  ctx.beginPath();ctx.roundRect(-14,-1,25,6,2);ctx.fill();
-
-  // Cadeautjes op de achterbank (bij meerdere sleeën!)
-  const hasGifts=['roodslee','cadeauslee','zuurstokslee','rendierslee','goudenslee'].includes(r.s);
-  if(hasGifts){
-    // Groot groen cadeau met gouden strik
-    ctx.fillStyle='#16a34a';ctx.beginPath();ctx.roundRect(-20,-12,10,10,1.5);ctx.fill();
-    ctx.fillStyle='#facc15';ctx.fillRect(-16,-12,2,10);ctx.fillRect(-20,-8,10,2);
-    ctx.beginPath();ctx.arc(-16.5,-13,1.8,0,7);ctx.arc(-13.5,-13,1.8,0,7);ctx.fill();
-
-    // Tweede rood/blauw cadeau bovenop
-    ctx.fillStyle=r.s==='zuurstokslee'?'#0284c7':'#ef4444';
-    ctx.beginPath();ctx.roundRect(-14,-17,8,7,1.5);ctx.fill();
-    ctx.fillStyle='#ffffff';ctx.fillRect(-11,-17,1.8,7);ctx.fillRect(-14,-14.5,8,1.8);
-
-    // Extra gouden pakje voor luxe sleeën
-    if(r.s==='cadeauslee'||r.s==='goudenslee'||r.s==='rendierslee'){
-      ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.roundRect(-23,-8,6,6,1);ctx.fill();
-      ctx.fillStyle='#dc2626';ctx.fillRect(-20.8,-8,1.5,6);
-    }
-  }
-
-  // Sierlijke gebogen slee-kuip
-  ctx.fillStyle=r.body;
-  ctx.beginPath();
-  ctx.moveTo(-24,-9);
-  ctx.quadraticCurveTo(-24,6,-15,7);
-  ctx.lineTo(18,7);
-  ctx.quadraticCurveTo(26,7,26,-3);
-  ctx.quadraticCurveTo(21,-5,16,0);
-  ctx.lineTo(11,3);
-  ctx.lineTo(-9,3);
-  ctx.quadraticCurveTo(-15,3,-18,-9);
-  ctx.closePath();ctx.fill();
-
-  // Gouden / witte sierlijst & krul
-  ctx.strokeStyle=r.trim;ctx.lineWidth=1.8;ctx.stroke();
-  ctx.beginPath();ctx.arc(24.5,-3,2.2,0,7);ctx.fillStyle=r.trim;ctx.fill();
-
-  // Zuurstokstrepen op de zuurstok-slee
-  if(r.s==='candy'){
-    ctx.fillStyle='#dc2626';
-    ctx.fillRect(-12,3.5,4,3);ctx.fillRect(-2,3.5,4,3);ctx.fillRect(8,3.5,4,3);
-  }
-
-  // Stevige glij-ijzers met krul vooraan
-  ctx.strokeStyle=r.runner;ctx.lineWidth=2.5;ctx.lineCap='round';
-  ctx.beginPath();
-  ctx.moveTo(-24,11.5);ctx.lineTo(22,11.5);
-  ctx.bezierCurveTo(30,11.5,32,4,27,3);
-  ctx.moveTo(-14,11.5);ctx.lineTo(-12,7);
-  ctx.moveTo(11,11.5);ctx.lineTo(13,7);
-  ctx.stroke();
-
-  ctx.restore();
-}
-
-function drawPet(){
-  const p=PETS[S.pet];if(!p)return;
-  if(state==='dead'||state==='over'||g.space)return;
-  const y=g.py===undefined?P.y:g.py-P.h;
-  const hop=P.gr?Math.abs(Math.sin(g.t*.28))*2.5:0;
-  ctx.save();
-  ctx.translate(P.x-36,y+P.h-hop);
-  ctx.scale(1.22,1.22);
-  if(S.petGlow){
-    ctx.shadowColor=p.glow||'#fef08a';
-    ctx.shadowBlur=11;
-  }
-  petArt(ctx,S.pet,g.t*.28);
-  ctx.restore();
-}
-
-// ============================================================
-// 8 EXTRA GEDETAILLEERDE GRUWELIJKE KERSTMONSTERS
-// ============================================================
-function monArt(e){
-  const x=e.x,y=e.y,c=ctx,t=e.t===undefined?g.t:e.t,k=e.m||'gruwelboom',d=e.dir||1;
-  const O=(a,b,rx,ry,col,ang=0)=>{c.fillStyle=col;c.beginPath();c.ellipse(x+a,y+b,rx,ry,ang,0,7);c.fill()};
-  const T=(a,b,p,q,u,v,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(x+a,y+b);c.lineTo(x+p,y+q);c.lineTo(x+u,y+v);c.fill()};
-
-  if(k==='gruwelboom'){
-    const sw=Math.sin(t*.25)*2.2;
-    // Geklauwde wortelpoten
-    c.strokeStyle='#291504';c.lineWidth=3.2;c.lineCap='round';
-    c.beginPath();
-    c.moveTo(x+13,y+28);c.lineTo(x+8,y+33);c.lineTo(x+5,y+33);
-    c.moveTo(x+21,y+28);c.lineTo(x+26,y+33);c.lineTo(x+29,y+33);
-    c.stroke();
-    // 3 donkere, stekelige dennentak-lagen met diepteschaduw en lichtrand
-    T(17,0,3,13,31,13,'#022c22');
-    T(17,0,7,13,27,13,'#065f46');
-    T(17,6,0,21,34,21,'#022c22');
-    T(17,6,5,21,29,21,'#047857');
-    T(17,12,-1,29,35,29,'#022c22');
-    T(17,12,4,29,30,29,'#059669');
-    // Scheve gebarsten sterpiek & kapotte slinger
-    T(17,-3,14.5,2.5,19.5,2.5,'#eab308');
-    c.strokeStyle='#b91c1c';c.lineWidth=1.4;
-    c.beginPath();c.moveTo(x+8,y+11);c.quadraticCurveTo(x+17,y+14,x+26,y+10);c.stroke();
-    O(8,25,2.2,2.2,'#dc2626');O(26,24,2.2,2.2,'#facc15');
-    // Scherpe klauwtakken
-    c.strokeStyle='#052e16';c.lineWidth=2.6;
-    c.beginPath();
-    c.moveTo(x+3,y+19);c.lineTo(x-3,y+13+sw);c.lineTo(x-6,y+16+sw);
-    c.moveTo(x-3,y+13+sw);c.lineTo(x-5,y+10+sw);
-    c.moveTo(x+31,y+19);c.lineTo(x+37,y+13-sw);c.lineTo(x+40,y+16-sw);
-    c.moveTo(x+37,y+13-sw);c.lineTo(x+39,y+10-sw);
-    c.stroke();
-    // Gloeiende boze spleetogen met wenkbrauwen
-    O(11.5,13,3,2.3,'#ef4444');O(22.5,13,3,2.3,'#ef4444');
-    O(11.5,13,1.1,1.7,'#fef08a');O(22.5,13,1.1,1.7,'#fef08a');
-    c.strokeStyle='#09090b';c.lineWidth=1.7;
-    c.beginPath();c.moveTo(x+7.5,y+9.8);c.lineTo(x+14.5,y+12);c.moveTo(x+26.5,y+9.8);c.lineTo(x+19.5,y+12);c.stroke();
-    // Grote monsterbek met dubbele rij scherpe tanden
-    c.fillStyle='#09090b';c.beginPath();c.roundRect(x+7.5,y+18,19,7.5,2);c.fill();
-    T(8.5,18,11,23.5,13.5,18,'#ffffff');T(14.5,18,17,23.5,19.5,18,'#ffffff');T(20.5,18,23,23.5,25.5,18,'#ffffff');
-    T(11,25.5,13.5,21,16,25.5,'#e2e8f0');T(18,25.5,20.5,21,23,25.5,'#e2e8f0');
-  }else if(k==='scherven'){
-    const p=Math.sin(t*.3)*2;
-    c.fillStyle='#d97706';c.fillRect(x+13,y+2,8,4.5);
-    c.strokeStyle='#fbbf24';c.lineWidth=1.5;c.beginPath();c.arc(x+17,y+1.5,2.2,0,7);c.stroke();
-    O(17,19,12.8,12.8,'#7f1d1d');
-    O(15,17,9.8,9.8,'#dc2626');
-    // Glans & diepe zwarte barsten
-    O(12,11,3.2,1.8,'rgba(255,255,255,.35)',-.5);
-    c.strokeStyle='#09090b';c.lineWidth=2.3;
-    c.beginPath();
-    c.moveTo(x+11,y+8);c.lineTo(x+18,y+16);c.lineTo(x+12,y+23);c.lineTo(x+20,y+31);
-    c.moveTo(x+18,y+16);c.lineTo(x+27,y+19);
-    c.moveTo(x+14,y+21);c.lineTo(x+8,y+25);
-    c.stroke();
-    // Vlijmscherpe spiegelende glasscherven rondom
-    T(6,12,-3-p,6,7,18,'#f0f9ff');T(6,12,2-p,10,7,18,'#38bdf8');
-    T(28,12,37+p,6,27,18,'#f0f9ff');T(28,12,32+p,10,27,18,'#38bdf8');
-    T(9,26,2,34+p,14,30,'#bae6fd');
-    T(25,26,32,34+p,20,30,'#bae6fd');
-    T(17,28,14.5,34.5-p,19.5,34.5-p,'#ffffff');
-    // Kwaadaardige gloeiende spleetogen & kartelmond
-    T(9.5,14.5,15.5,17,10.5,18.5,'#fef08a');T(24.5,14.5,18.5,17,23.5,18.5,'#fef08a');
-    c.strokeStyle='#fef08a';c.lineWidth=1.4;
-    c.beginPath();c.moveTo(x+11,y+24);c.lineTo(x+14,y+22);c.lineTo(x+17,y+24.5);c.lineTo(x+20,y+22);c.lineTo(x+23,y+24);c.stroke();
-  }else if(k==='krampus'){
-    c.fillStyle='#1c1917';c.fillRect(x+8,y+24,6,9);c.fillRect(x+20,y+24,6,9);
-    O(17,19,12.8,11,'#292524');
-    O(17,18,9.5,8,'#44403c');
-    O(17,10,8.5,7.5,'#7f1d1d');
-    // Dikke geribbelde hoorns
-    c.strokeStyle='#e7e5e4';c.lineWidth=3.2;c.lineCap='round';
-    c.beginPath();c.moveTo(x+11,y+6);c.quadraticCurveTo(x+1,y-4,x+7,y+3);c.moveTo(x+23,y+6);c.quadraticCurveTo(x+33,y-4,x+27,y+3);c.stroke();
-    // Ketting over de borst
-    c.strokeStyle='#cbd5e1';c.lineWidth=1.9;c.setLineDash([2.5,2]);
-    c.beginPath();c.moveTo(x+8,y+15);c.lineTo(x+26,y+24);c.stroke();c.setLineDash([]);
-    // Klauwhanden
-    c.strokeStyle='#e7e5e4';c.lineWidth=1.8;
-    c.beginPath();c.moveTo(x+5,y+21);c.lineTo(x+2,y+24);c.moveTo(x+29,y+21);c.lineTo(x+32,y+24);c.stroke();
-    // Gloeiende gele ogen, slagtanden & lange rode tong
-    O(13.5,9.5,2.3,1.9,'#facc15');O(20.5,9.5,2.3,1.9,'#facc15');
-    O(13.5,9.5,.9,.9,'#09090b');O(20.5,9.5,.9,.9,'#09090b');
-    T(12,13.5,13.5,16.5,15,13.5,'#ffffff');T(19,13.5,20.5,16.5,22,13.5,'#ffffff');
-    c.fillStyle='#ef4444';c.beginPath();c.moveTo(x+15,y+14);c.quadraticCurveTo(x+18,y+24,x+21.5,y+20.5);c.lineTo(x+19,y+14);c.fill();
-  }else if(k==='yeti'){
-    c.fillStyle='#94a3b8';c.fillRect(x+6,y+23,7.5,10);c.fillRect(x+20.5,y+23,7.5,10);
-    O(17,17,14.5,11.8,'#cbd5e1');
-    O(17,16,11.5,9.2,'#f8fafc');
-    // Scherpe ijsstekels op schouders & rug
-    T(4,13,1,4,9,11,'#38bdf8');T(30,13,33,4,25,11,'#38bdf8');
-    T(14,4,17,-2,20,4,'#7dd3fc');
-    // IJsmasker & boze ogen
-    O(17,9.5,8.2,6.6,'#334155');
-    O(13.5,8.5,2.3,1.8,'#ef4444');O(20.5,8.5,2.3,1.8,'#ef4444');
-    O(13.5,8.5,.9,.9,'#fef08a');O(20.5,8.5,.9,.9,'#fef08a');
-    T(10.5,14.5,13,9,15.5,14.5,'#ffffff');T(18.5,14.5,21,9,23.5,14.5,'#ffffff');
-  }else if(k==='bozenotenkraker'){
-    c.fillStyle='#0f172a';c.fillRect(x+9,y+23,6,10);c.fillRect(x+19,y+23,6,10);
-    c.fillStyle='#991b1b';c.beginPath();ctx.roundRect(x+7,y+12,20,12,2);c.fill();
-    c.strokeStyle='#fbbf24';c.lineWidth=1.6;
-    c.beginPath();c.moveTo(x+9,y+15);c.lineTo(x+25,y+15);c.moveTo(x+9,y+19);c.lineTo(x+25,y+19);c.stroke();
-    O(17,8.5,8,6.8,'#fed7aa');
-    c.fillStyle='#09090b';c.fillRect(x+9,y-1,16,6);
-    c.fillStyle='#fbbf24';c.fillRect(x+8,y+4,18,2.2);
-    O(13.5,7.5,2.1,1.7,'#ef4444');O(20.5,7.5,2.1,1.7,'#ef4444');
-    // Klapperende witte tandenblok
-    c.fillStyle='#09090b';c.fillRect(x+10.5,y+10,13,5.8);
-    c.fillStyle='#ffffff';c.fillRect(x+11.5,y+10.6,11,4.6);
-    c.strokeStyle='#09090b';c.lineWidth=1.1;
-    c.beginPath();c.moveTo(x+14.2,y+10.6);c.lineTo(x+14.2,y+15.2);c.moveTo(x+17,y+10.6);c.lineTo(x+17,y+15.2);c.moveTo(x+19.8,y+10.6);c.lineTo(x+19.8,y+15.2);c.stroke();
-  }else if(k==='schoorsteenspook'){
-    const fy=Math.sin(t*.18)*2;
-    c.save();c.translate(0,fy);
-    O(17,17,13.5,13.5,'rgba(56,189,248,.22)');
-    c.fillStyle='#09090b';
-    c.beginPath();
-    c.moveTo(x+17,y+2);c.quadraticCurveTo(x+31,y+12,x+29,y+32);
-    c.lineTo(x+23,y+26);c.lineTo(x+17,y+33);c.lineTo(x+11,y+26);c.lineTo(x+5,y+32);
-    c.quadraticCurveTo(x+3,y+12,x+17,y+2);c.fill();
-    // Roet-kettingen & gloeiende cyaan ogen
-    c.strokeStyle='#64748b';c.lineWidth=1.4;
-    c.beginPath();c.moveTo(x+9,y+18);c.lineTo(x+4,y+22);c.moveTo(x+25,y+18);c.lineTo(x+30,y+22);c.stroke();
-    O(13,13,2.9,2.9,'#38bdf8');O(21,13,2.9,2.9,'#38bdf8');
-    O(13,13,1.3,1.3,'#ffffff');O(21,13,1.3,1.3,'#ffffff');
-    O(17,21,3.8,4.8,'#38bdf8');O(17,21,2.2,3.2,'#09090b');
-    c.restore();
-  }else if(k==='koekmonster'){
-    c.fillStyle='#5c2d0c';c.fillRect(x+8,y+23,6,10);c.fillRect(x+20,y+23,6,10);
-    O(17,19,12.2,11,'#78350f');
-    O(17,9.5,8.6,7.6,'#92400e');
-    // Hap uit zijn hoofd
-    O(23,4,4.2,4.2,'#06131f');
-    // Rood/wit glazuur
-    c.strokeStyle='#ffffff';c.lineWidth=1.6;
-    c.beginPath();c.moveTo(x+9,y+22);c.lineTo(x+13,y+19);c.lineTo(x+17,y+22);c.lineTo(x+21,y+19);c.lineTo(x+25,y+22);c.stroke();
-    O(13,8.5,2.4,2,'#ef4444');O(20.5,8.5,2.4,2,'#ef4444');
-    c.fillStyle='#09090b';c.fillRect(x+10.5,y+12.5,13,4.8);
-    T(11.5,12.5,13.5,16.8,15.5,12.5,'#ffffff');T(18.5,12.5,20.5,16.8,22.5,12.5,'#ffffff');
-  }else{
-    // IJspegel-Beest met kristallen kroon, ijsklauwen en ijskoude kaak
-    O(17,20,13.8,10.2,'#0369a1');
-    O(17,19,10.8,7.8,'#0284c7');
-    T(5,13,9,-1,13,13,'#bae6fd');
-    T(13,11,17,-2,21,11,'#ffffff');
-    T(21,13,25,-1,29,13,'#bae6fd');
-    O(12,18.5,2.7,2.2,'#fef08a');O(22,18.5,2.7,2.2,'#fef08a');
-    O(12,18.5,1.1,1.1,'#dc2626');O(22,18.5,1.1,1.1,'#dc2626');
-    c.fillStyle='#082f49';c.fillRect(x+10,y+23,14,5.2);
-    T(11,23,13.5,30,16,23,'#e0f2fe');T(18,23,20.5,30,23,23,'#e0f2fe');
-  }
-}
-
-// ============================================================
-// KERSTMUZIEK (JINGLE BELLS CELESTA), TIPS & KERSTWINKEL
-// ============================================================
-const mid=m=>440*2**((m-69)/12);
-// Jingle Bells melodie in MIDI-noten
-const HML=[
-  76,76,76,0, 76,76,76,0, 76,79,72,74, 76,76,76,0,
-  77,77,77,77, 77,76,76,76, 76,74,74,76, 74,74,79,0,
-  76,76,76,0, 76,76,76,0, 76,79,72,74, 76,76,76,0,
-  77,77,77,77, 77,76,76,76, 79,79,77,74, 72,72,72,0
-];
-const HBS=[
-  60,0,67,0, 60,0,67,0, 60,0,64,0, 60,0,67,0,
-  65,0,69,0, 60,0,67,0, 62,0,67,0, 67,0,71,0,
-  60,0,67,0, 60,0,67,0, 60,0,64,0, 60,0,67,0,
-  65,0,69,0, 60,0,67,0, 67,0,71,0, 60,0,60,0
-];
-let mi=0,mt=0;
-function celesta(f,d,t,v){
-  const o1=ac.createOscillator(),o2=ac.createOscillator(),gn=ac.createGain();
-  o1.type='sine';o1.frequency.value=f;
-  o2.type='triangle';o2.frequency.value=f*2;
-  const g2=ac.createGain();g2.gain.value=.22;
-  gn.gain.setValueAtTime(.0005,t);
-  gn.gain.linearRampToValueAtTime(v,t+.012);
-  gn.gain.exponentialRampToValueAtTime(.0008,t+d);
-  o1.connect(gn);o2.connect(g2);g2.connect(gn);gn.connect(ac.destination);
-  o1.start(t);o2.start(t);o1.stop(t+d);o2.stop(t+d);
-}
-function nt(f,d,t,ty,v){
-  const o=ac.createOscillator(),gn=ac.createGain();
-  o.type=ty;o.frequency.value=f;
-  gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);
-  o.connect(gn);gn.connect(ac.destination);o.start(t);o.stop(t+d);
-}
-function music(){
-  if(!S.snd)return;
-  try{
-    ac=ac||new(window.AudioContext||window.webkitAudioContext)();
-    if(ac.state==='suspended')ac.resume();
-    const now=ac.currentTime;if(mt<now)mt=now+.05;
-    const st=g.space?.145:P.turbo>0?.125:.175;
-    while(mt<now+.35){
-      const i=mi%HML.length,tr=g.space?12:0;
-      if(HBS[i])nt(mid(HBS[i]-12),.38,mt,'triangle',.045);
-      if(HML[i]&&HML[i]!==HML[(i+HML.length-1)%HML.length])celesta(mid(HML[i]+tr),.46,mt,.055);
-      mt+=st;mi++;
-    }
-  }catch(e){}
-}
-
-const TIPS=[
-  'Houd de sprongknop langer vast om hoger over besneeuwde kloven te springen.',
-  'Tik in de lucht voor een magische kerst-dubbelsprong.',
-  'Stamp meerdere kerstmonsters achter elkaar voor een kerstcombo met extra Goudmunten.',
-  'Duik in het kerstportaal voor de Sleevlucht hoog boven de sneeuw met 3 levens!',
-  'Het 🛡️ Sneeuwschild vangt precies één klap van een ijspegel of monster op.',
-  'Met 🦌 Rendier-Turbo ×2 vlieg je onkwetsbaar dwars door alle monsters heen!'
-];
-let ti=0;
-function tip(){$('toast').textContent='🎄 '+TIPS[ti++%TIPS.length]}
-tip();setInterval(()=>{if(state==='menu')tip()},14000);
-
-let activeTab='skins';
-document.querySelectorAll('#shopTabs .tab').forEach(btn=>{
-  btn.onclick=()=>{
-    activeTab=btn.dataset.tab;
-    document.querySelectorAll('#shopTabs .tab').forEach(b=>b.classList.toggle('act',b===btn));
-    ['skins','pets','brooms','monsters'].forEach(t=>{
-      const el=$('tab-'+t);
-      if(el)el.style.display=t===activeTab?(t==='monsters'?'flex':'grid'):'none';
-    });
-    drawPv();
-  };
-});
-
-function shop(){
-  $('sc').textContent='🪙 '+S.coins;
-
-  const sg=$('tab-skins');sg.innerHTML='';
-  for(const k in SK){
-    const s=SK[k],own=S.skins.includes(k),d=document.createElement('div');d.className='card';
-    d.innerHTML='<canvas class="pv" data-k="'+k+'" width="160" height="130"></canvas><b>'+s.n+'</b><small>'+(own?(S.skin===k?'✓ Gekozen':'In bezit'):'🪙 '+s.p)+'</small>';
-    const b=document.createElement('button');b.className='btn s';b.textContent=S.skin===k?'Gekozen':own?'Kies':'Koop';
-    b.onclick=()=>{
-      if(own)S.skin=k;
-      else if(S.coins>=s.p){S.coins-=s.p;S.skins.push(k);S.skin=k;beep(800,.2,'sine',.06,1400)}
-      save();ui();shop();
-    };
-    d.append(b);sg.append(d);
-  }
-
-  const pg=$('tab-pets');pg.innerHTML='';
-  for(const k in PETS){
-    const p=PETS[k],own=S.pets.includes(k),d=document.createElement('div');d.className='card';
-    d.innerHTML='<canvas class="pp" data-k="'+k+'" width="160" height="130"></canvas><b>'+p.n+'</b><small>'+(own?(S.pet===k?'✓ Gekozen':'In bezit'):'🪙 '+p.p)+'</small>';
-    const b=document.createElement('button');b.className='btn s';b.textContent=S.pet===k?'Afzetten':own?'Kies':'Koop';
-    b.onclick=()=>{
-      if(S.pet===k)S.pet='';
-      else if(own)S.pet=k;
-      else if(S.coins>=p.p){S.coins-=p.p;S.pets.push(k);S.pet=k;beep(800,.2,'sine',.06,1400)}
-      save();ui();shop();
-    };
-    d.append(b);pg.append(d);
-  }
-
-  const bg=$('tab-brooms');bg.innerHTML='';
-  for(const k in ROCK){
-    const r=ROCK[k],own=S.rockets.includes(k),d=document.createElement('div');d.className='card';
-    d.innerHTML='<canvas class="pr" data-k="'+k+'" width="160" height="130"></canvas><b>'+r.n+'</b><small>'+(own?(S.rocket===k?'✓ Gekozen':'In bezit'):'🪙 '+r.p)+'</small>';
-    const b=document.createElement('button');b.className='btn s';b.textContent=S.rocket===k?'Gekozen':own?'Kies':'Koop';
-    b.onclick=()=>{
-      if(own)S.rocket=k;
-      else if(S.coins>=r.p){S.coins-=r.p;S.rockets.push(k);S.rocket=k;beep(800,.2,'sine',.06,1400)}
-      save();ui();shop();
-    };
-    d.append(b);bg.append(d);
-  }
-
-  const mn=$('mnew'),mg=$('mgrid');mn.innerHTML='';mg.innerHTML='';
-  mg.style.display='grid';
-  mn.innerHTML='<b style="font-size:12px;color:#fef08a">⛄ Zet meerdere kerstmonsters tegelijk aan:</b>';
-  for(const k in MON){
-    const m=MON[k],own=S.mons.includes(k),on=S.monSel.includes(k),d=document.createElement('div');d.className='card';
-    d.innerHTML='<canvas class="pm" data-k="'+k+'" width="160" height="130"></canvas><b>'+m.n+'</b><small>'+(own?(on?'✓ Aan':'In bezit'):'🪙 '+m.p)+'</small>';
-    const b=document.createElement('button');b.className='btn s';b.textContent=on?'Uitzetten':own?'Aanzetten':'Koop';
-    b.onclick=()=>{
-      if(on){if(S.monSel.length>1)S.monSel=S.monSel.filter(x=>x!==k)}
-      else if(own)S.monSel.push(k);
-      else if(S.coins>=m.p){S.coins-=m.p;S.mons.push(k);S.monSel.push(k);beep(800,.2,'sine',.06,1400)}
-      save();ui();shop();
-    };
-    d.append(b);mg.append(d);
-  }
-
-  drawPv();
-}
-
-let pvT=0;
-function drawPv(){
-  if(!$('shop').classList.contains('on'))return;
-  pvT+=.32;
-  const sg=g.space,ss=S.skin,sv={x:P.x,y:P.y,vy:P.vy,gr:P.gr,shield:P.shield,turbo:P.turbo,run:P.run,inv:P.inv},om=ctx;
-  document.querySelectorAll('#shop canvas').forEach(cn=>{
-    if(cn.offsetParent===null)return;
-    const c=cn.getContext('2d');ctx=c;
-    c.setTransform(1,0,0,1,0,0);
-    const gr=c.createLinearGradient(0,0,0,cn.height);
-    gr.addColorStop(0,'#081b2c');gr.addColorStop(1,'#14532d');
-    c.fillStyle=gr;c.fillRect(0,0,cn.width,cn.height);
-    c.setTransform(cn.width/80,0,0,cn.height/65,0,0);
-
-    if(cn.classList.contains('pv')){
-      S.skin=cn.dataset.k;g.space=0;
-      Object.assign(P,{x:26,y:13,vy:0,gr:true,shield:false,turbo:0,run:pvT,inv:0});
-      c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.ellipse(40,56,16,2.5,0,0,7);c.fill();
-      player(true);
-    }else if(cn.classList.contains('pp')){
-      const petObj=PETS[cn.dataset.k];
-      c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.ellipse(40,56,18,2.5,0,0,7);c.fill();
-      c.save();c.translate(40,54-Math.abs(Math.sin(pvT))*2.5);c.scale(1.45,1.45);
-      if(S.petGlow&&petObj){c.shadowColor=petObj.glow||'#fef08a';c.shadowBlur=9;}
-      petArt(c,cn.dataset.k,pvT*1.6);
-      c.restore();
-    }else if(cn.classList.contains('pr')){
-      c.save();c.translate(41,33+Math.sin(pvT)*2);c.scale(1.38,1.38);
-      rocket(cn.dataset.k,pvT*2.5);
-      c.restore();
-    }else if(cn.classList.contains('pm')){
-      c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.ellipse(40,56,17,2.5,0,0,7);c.fill();
-      c.save();c.translate(16.5,8.5+Math.sin(pvT)*1.6);c.scale(1.38,1.38);
-      monArt({x:0,y:0,dir:1,m:cn.dataset.k,t:pvT*2.5});
-      c.restore();
-    }
-  });
-  ctx=om;S.skin=ss;g.space=sg;Object.assign(P,sv);
-}
-setInterval(drawPv,75);
-
-// ============================================================
-// INSTELLINGEN & CODE
-// ============================================================
-const pack=()=>({mu:S.monU,mo:S.mons,mq:S.monSel,r:S.rockets,u:S.rocket,c:S.coins,b:S.best,s:S.skins,k:S.skin,p:S.pets,q:S.pet,n:S.snd,w:S.wand,gl:S.glow,pg:S.petGlow,tr:S.trail,ft:S.floatTxt,tm:S.timeMode,t:S.t||0});
-
-let resetConfirm=false;
-function renderSettings(){
-  const ts=$('tSnd'),tg=$('tGlow'),tpg=$('tPetGlow'),ttr=$('tTrail'),ttx=$('tTxt'),tt=$('tTime'),tr=$('tReset');
-  ts.textContent=S.snd?'Aan':'Uit';ts.classList.toggle('off',!S.snd);
-  tg.textContent=S.glow?'Aan':'Uit';tg.classList.toggle('off',!S.glow);
-  tpg.textContent=S.petGlow?'Aan':'Uit';tpg.classList.toggle('off',!S.petGlow);
-  ttr.textContent=S.trail?'Aan':'Uit';ttr.classList.toggle('off',!S.trail);
-  ttx.textContent=S.floatTxt?'Aan':'Uit';ttx.classList.toggle('off',!S.floatTxt);
-  tt.textContent=S.timeMode==='day'?'Winterdag':S.timeMode==='night'?'Kerstnacht':'Automatisch';
-  tr.textContent=resetConfirm?'Zeker weten?':'Resetten';
-}
-
-function ui(){
-  $('cn').textContent=S.coins;
-  $('bs').textContent=S.best;
-  $('bSnd').textContent=S.snd?'🔊 Geluid':'🔇 Geluid';
-  renderSettings();
-}
-
-function applyS(o){
-  const n=x=>Math.max(0,Math.floor(+x)||0);
-  const sk=(Array.isArray(o.s)?o.s:[]).filter(k=>SK[k]);if(!sk.includes('elf'))sk.unshift('elf');
-  const pe=(Array.isArray(o.p)?o.p:[]).filter(k=>PETS[k]);
-  const rk=(Array.isArray(o.r)?o.r:[]).filter(k=>ROCK[k]);if(!rk.includes('houtslee'))rk.unshift('houtslee');
-  const mo=(Array.isArray(o.mo)?o.mo:[]).filter(k=>MON[k]);if(!mo.includes('gruwelboom'))mo.unshift('gruwelboom');
-  const mq=(Array.isArray(o.mq)?o.mq:[]).filter(k=>mo.includes(k));
-  S.coins=n(o.c);S.best=n(o.b);S.skins=sk;S.skin=sk.includes(o.k)?o.k:'elf';
-  S.pets=pe;S.pet=pe.includes(o.q)?o.q:'';
-  S.rockets=rk;S.rocket=rk.includes(o.u)?o.u:'houtslee';
-  S.monU=o.mu?1:0;S.mons=mo;S.monSel=mq.length?mq:['gruwelboom'];
-  S.snd=o.n?1:0;S.wand=('w' in o)?(o.w?1:0):1;
-  S.glow=('gl' in o)?(o.gl?1:0):1;
-  S.petGlow=('pg' in o)?(o.pg?1:0):1;
-  S.trail=('tr' in o)?(o.tr?1:0):1;
-  S.floatTxt=('ft' in o)?(o.ft?1:0):1;
-  S.timeMode=['auto','night','day'].includes(o.tm)?o.tm:'auto';
-}
-
-const CR=/^([a-z][0-9]{3}|123[ab])$/;
-let cmode='';
-function makeSyncCode(){
-  try{
-    const raw=JSON.stringify(pack());
-    return 'KR-'+btoa(unescape(encodeURIComponent(raw))).replace(/=+$/,'');
-  }catch(e){return ''}
-}
-function parseSyncCode(str){
-  try{
-    const clean=str.trim();
-    if(!clean.toUpperCase().startsWith('KR-'))return null;
-    let b64=clean.slice(3).replace(/\s+/g,'');
-    while(b64.length%4)b64+='=';
-    return JSON.parse(decodeURIComponent(escape(atob(b64))));
-  }catch(e){return null}
-}
-function randCode(){
-  for(let i=0;i<500;i++){
-    const c=String.fromCharCode(97+(Math.random()*26|0))+String(Math.random()*1000|0).padStart(3,'0');
-    let ex=false;try{ex=!!localStorage.getItem('xmas_c:'+c)}catch(e){}
-    if(!ex)return c;
-  }
-  return 'k934';
-}
-function cstep(m,keep){
-  cmode=m;if(!keep)$('codeMsg').textContent='';
-  const sc=S.code?makeSyncCode():'';
-  $('codeLink').innerHTML=S.code
-    ? 'Jouw kluiscode op dit apparaat: <b>'+S.code.toUpperCase()+'</b><br><span style="font-size:10.5px;opacity:.85">Code voor ander apparaat/account: <b>'+sc+'</b></span>'
-    : '';
-  $('bCopySync').style.display=(S.code&&!m)?'':'none';
-  const i=$('codeIn');i.value=m==='new'?randCode().toUpperCase():'';i.style.display=m?'':'none';
-  i.placeholder=m==='load'?'Typ K934 of plak KR-... code':'Kies 1 letter + 3 cijfers';
-  $('bNew').style.display=m==='load'?'none':'';$('bLoad2').style.display=m==='new'?'none':'';
-  $('bNew').textContent=m==='new'?'Code opslaan':(S.code?'Code veranderen':'Code maken');
-  $('bLoad2').textContent=m==='load'?'Kluis ophalen':'Ik heb al een code';
-}
-function codeGo(mode){
-  const m=$('codeMsg'),raw=$('codeIn').value.trim(),c=raw.toLowerCase();
-  if(mode==='load'&&raw==='123A'){
-    S.coins=1000000000000000;
-    save();cstep('',1);
-    m.textContent='🎄 Kerstkluis geopend! Je hebt nu 1000000000000000 Goudmunten!';
-    beep(880,.25,'sine',.07,1500);
-    ui();
-    return;
-  }
-  if(mode==='load'&&c==='123b'){
-    S.coins=100000000000000000000000000000000;
-    S.best=3476;
-    save();cstep('',1);
-    m.textContent='🎄 Megakluis geopend! Goudmunten: 100000000000000000000000000000000 & Record: 3476 m!';
-    beep(880,.25,'sine',.07,1500);
-    ui();
-    return;
-  }
-  if(mode==='load'&&raw.toUpperCase().startsWith('KR-')){
-    const synced=parseSyncCode(raw);
-    if(!synced){m.textContent='Deze apparaat-code kon niet gelezen worden. Controleer of je alles hebt gekopieerd.';return}
-    applyS(synced);if(!S.code)S.code=randCode();save();cstep('',1);
-    m.textContent='✓ Overgezet van ander apparaat! Goudmunten: '+S.coins;
-    beep(880,.25,'sine',.07,1500);
-    ui();
-    return;
-  }
-  if(!CR.test(c)){m.textContent='Gebruik 1 letter + 3 cijfers (bv. K934) of plak een code van een ander apparaat.';return}
-  if(mode==='new'){
-    let ex=false;try{ex=!!localStorage.getItem('xmas_c:'+c)}catch(e){}
-    if(ex){m.textContent='Deze code bestaat al in deze browser. Kies een andere code.';return}
-    S.code=c;save();cstep('',1);m.textContent='Klaar ✓ Jouw kluiscode is '+c.toUpperCase()+'. Kopieer de code voor een ander apparaat.';ui();
-  }else{
-    let o=null;try{const j=localStorage.getItem('xmas_c:'+c);if(j)o=JSON.parse(j)}catch(e){}
-    if(!o){m.textContent='Op een ander apparaat? Gebruik dan de code van dat apparaat!';return}
-    applyS(o);S.code=c;save();cstep('',1);m.textContent='Geladen ✓ Goudmunten: '+S.coins;ui();
-  }
-}
-
-// ============================================================
-// GAMELOOP & BESTURING
-// ============================================================
-function mx(a,b,t){const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),A=p(a),B=p(b);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'}
-function loop(t){
-  requestAnimationFrame(loop);
-  const dt=Math.min(t-last,100);last=t;
-  if(state==='run'){music();acc+=dt;while(acc>=16.667&&state==='run'){step();acc-=16.667}}
-  else if(state==='dead'){fxUpd();if(--g.dead<=0)showOver()}
-  else{if(g)g.t++}
-  draw();
-}
-
-function show(id){
-  $('toast').classList.toggle('on',id==='menu');
-  if(id==='menu')tip();
-  $('bPause').style.display=id===''?'':'none';
-  for(const o of document.querySelectorAll('.ov'))o.classList.toggle('on',o.id===id);
-}
-
-function start(){
-  $('ds').style.display='';mi=0;mt=0;init();state='run';acc=0;show('');
-  $('d').textContent=0;$('cn').textContent=S.coins;$('badge').textContent='';
-}
-
-function showOver(){
-  state='over';S.coins+=g.coins;$('cn').textContent=S.coins;
-  const nw=g.dist>S.best;if(nw)S.best=g.dist;save();
-  $('bs').textContent=S.best;$('fd').textContent=g.dist+' m';$('fc').textContent='🪙 '+g.coins;$('ft').textContent='🪙 '+S.coins;
-  $('rec').textContent=nw?'🏆 Nieuw winter-kerstrecord!':'';
-  show('over');
-}
-
-function pause(){if(state==='run'){state='pause';show('pause')}else if(state==='pause'){state='run';acc=0;show('')}}
-function press(){if(state!=='run')return;P.buf=7;P.held=true;if(g.space){P.vy=-6.2;burst(P.x,P.y+18,'#ffffff',4);beep(300,.08,'triangle',.04,500)}}
-function release(){P.held=false;if(state==='run'&&!g.space&&P.vy<-4)P.vy*=.5}
-
-addEventListener('keydown',e=>{
-  if(document.activeElement&&document.activeElement.tagName==='INPUT'){
-    if(e.code==='Enter'&&$('code').classList.contains('on')&&cmode){e.preventDefault();codeGo(cmode)}
-    return;
-  }
-  if(['Space','ArrowUp','KeyW'].includes(e.code)){e.preventDefault();if(!e.repeat)press()}
-  else if(e.code==='KeyP'||e.code==='Escape')pause();
-  else if(e.code==='Enter'&&($('menu').classList.contains('on')||$('over').classList.contains('on')))start();
-});
-addEventListener('keyup',e=>{if(['Space','ArrowUp','KeyW'].includes(e.code))release()});
-cv.addEventListener('pointerdown',e=>{e.preventDefault();press()});
-addEventListener('pointerup',release);addEventListener('pointercancel',release);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='run')pause()});
-
-$('bStart').onclick=start;$('bRetry').onclick=start;
-$('bShop').onclick=()=>{shop();show('shop')};$('bBack').onclick=()=>show('menu');
-$('bSnd').onclick=()=>{S.snd=S.snd?0:1;save();ui()};
-$('bMenu').onclick=()=>{state='menu';init();$('ds').style.display='none';$('cn').textContent=S.coins;show('menu')};
-$('bResume').onclick=pause;$('bPause').onclick=pause;
-$('bPMenu').onclick=()=>{if(state!=='pause')return;S.coins+=g.coins;if(g.dist>S.best)S.best=g.dist;save();$('bs').textContent=S.best;state='menu';init();$('ds').style.display='none';$('cn').textContent=S.coins;show('menu')};
-$('bSet').onclick=()=>{resetConfirm=false;$('setMsg').textContent='';renderSettings();show('settings')};
-$('bSetBack').onclick=()=>{resetConfirm=false;show('menu')};
-$('bHelp').onclick=()=>show('help');
-$('bHelpBack').onclick=()=>show('menu');
-$('tSnd').onclick=()=>{S.snd=S.snd?0:1;save();ui();$('setMsg').textContent=S.snd?'🔊 Geluid en kerstmuziek staan AAN.':'🔇 Geluid en kerstmuziek staan UIT.'};
-$('tGlow').onclick=()=>{S.glow=S.glow?0:1;save();renderSettings();$('setMsg').textContent=S.glow?'✨ Magische kerstgloed staat AAN.':'✨ Magische kerstgloed staat UIT.'};
-$('tPetGlow').onclick=()=>{S.petGlow=S.petGlow?0:1;save();renderSettings();$('setMsg').textContent=S.petGlow?'🐾 Gloed om maatjes staat AAN.':'🐾 Gloed om maatjes staat UIT.'};
-$('tTrail').onclick=()=>{S.trail=S.trail?0:1;save();renderSettings();$('setMsg').textContent=S.trail?'❄️ Sneeuwsterren spoor staat AAN.':'❄️ Sneeuwsterren spoor staat UIT.'};
-$('tTxt').onclick=()=>{S.floatTxt=S.floatTxt?0:1;save();renderSettings();$('setMsg').textContent=S.floatTxt?'💬 Teksten in beeld staan AAN.':'💬 Teksten in beeld staan UIT.'};
-$('tTime').onclick=()=>{
-  const modes=['auto','night','day'];
-  S.timeMode=modes[(modes.indexOf(S.timeMode)+1)%modes.length];
-  if(S.timeMode==='day')g.day=1;else if(S.timeMode==='night')g.day=0;
-  save();renderSettings();
-  $('setMsg').textContent='🌓 Tijd ingesteld op: '+$('tTime').textContent+'.';
-};
-$('tReset').onclick=()=>{
-  if(!resetConfirm){
-    resetConfirm=true;renderSettings();
-    $('setMsg').textContent='Klik nog een keer op "Zeker weten?" om alles te wissen.';
-    return;
-  }
-  resetConfirm=false;
-  S={coins:0,best:0,skins:['elf'],skin:'elf',snd:S.snd,wand:S.wand,glow:S.glow,petGlow:S.petGlow,trail:S.trail,floatTxt:S.floatTxt,timeMode:S.timeMode,pets:[],pet:'',rockets:['houtslee'],rocket:'houtslee',monU:0,mons:['gruwelboom'],monSel:['gruwelboom']};
-  save();ui();$('setMsg').textContent='🗑️ Alle voortgang is gewist.';
-};
-
-$('bCode').onclick=()=>{cstep('');show('code')};
-$('bCodeBack').onclick=()=>cmode?cstep(''):show('menu');
-$('bNew').onclick=()=>cmode==='new'?codeGo('new'):cstep('new');
-$('bLoad2').onclick=()=>cmode==='load'?codeGo('load'):cstep('load');
-$('bCopySync').onclick=()=>{
-  const sc=makeSyncCode();
-  const ta=document.createElement('textarea');ta.value=sc;document.body.appendChild(ta);ta.select();
-  try{document.execCommand('copy');$('codeMsg').textContent='📋 Code gekopieerd! Plak deze op je andere apparaat bij "Ik heb al een code".'}catch(e){$('codeMsg').textContent='Selecteer en kopieer de code hierboven.'}
-  document.body.removeChild(ta);
-};
-
-ui();fit();init();requestAnimationFrame(loop);
-</script>
 </body>
 </html>
